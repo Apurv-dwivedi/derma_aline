@@ -17,9 +17,10 @@ public class JwtTokenProviderTest {
     @BeforeEach
     void setUp() {
         jwtTokenProvider = new JwtTokenProvider();
-        // Inject mock configuration
-        ReflectionTestUtils.setField(jwtTokenProvider, "jwtSecret", "[REDACTED_SECRET]");
+        // Inject synthetic unit-test-only key (never a real or production secret)
+        ReflectionTestUtils.setField(jwtTokenProvider, "jwtSecret", "SyntheticUnitTestSigningKeyForJUnitValidation1234567890");
         ReflectionTestUtils.setField(jwtTokenProvider, "jwtExpirationDate", 86400000L); // 1 day
+        jwtTokenProvider.init();
     }
 
     @Test
