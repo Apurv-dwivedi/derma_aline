@@ -64,13 +64,15 @@ const Contact = () => {
 
   return (
     <div className="internal-page">
-      <div className="page-header" style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 50px auto' }}>
-        <h1>{treatmentParam ? 'Book an Appointment' : 'Get in Touch'}</h1>
-        <p style={{ color: 'var(--text-light)', marginTop: '15px', fontSize: '1.1rem' }}>
-          {treatmentParam 
-            ? `Schedule your in-clinic session for ${treatmentParam} with our medical aesthetics specialists.`
-            : 'Have questions about our treatments or want to schedule a specific consultation? Reach out to our experts in Rajouri Garden.'}
-        </p>
+      <div className="contact-hero-banner">
+        <div className="page-header contact-hero-card">
+          <h1>{treatmentParam ? 'Book an Appointment' : 'Get in Touch'}</h1>
+          <p>
+            {treatmentParam 
+              ? `Schedule your in-clinic session for ${treatmentParam} with our medical aesthetics specialists.`
+              : 'Have questions about our treatments or want to schedule a specific consultation? Reach out to our experts in Rajouri Garden.'}
+          </p>
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: '40px', flexWrap: 'wrap' }}>
