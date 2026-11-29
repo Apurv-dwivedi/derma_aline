@@ -66,7 +66,9 @@ const Contact = () => {
     <div className="internal-page">
       <div className="contact-hero-banner">
         <div className="page-header contact-hero-card">
+          <div className="contact-hero-eyebrow">Rajouri Garden &bull; Direct Clinic Desk</div>
           <h1>{treatmentParam ? 'Book an Appointment' : 'Get in Touch'}</h1>
+          <div className="contact-hero-divider" aria-hidden="true" />
           <p>
             {treatmentParam 
               ? `Schedule your in-clinic session for ${treatmentParam} with our medical aesthetics specialists.`
