@@ -205,7 +205,7 @@ const Navbar = () => {
                                         <Link to="/client/login" style={{ color: 'var(--color-primary, #806657)', display: 'flex', alignItems: 'center', gap: '6px', textDecoration: 'none', fontWeight: '600', fontSize: '0.9rem' }}>
                                             <User size={17} /> Client Portal
                                         </Link>
-                                        <Link to="/contact" style={{ textDecoration: 'none' }}>
+                                        <Link to="/booking" style={{ textDecoration: 'none' }}>
                                             <button className="btn-primary" style={{ padding: '9px 18px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', textDecoration: 'none', border: 'none', outline: 'none' }}>
                                                 <Calendar size={15} /> Book Appointment
                                             </button>
@@ -213,7 +213,7 @@ const Navbar = () => {
                                     </>
                                 ) : (
                                     <>
-                                        <Link to="/contact" style={{ textDecoration: 'none' }}>
+                                        <Link to="/booking" style={{ textDecoration: 'none' }}>
                                             <button style={{ backgroundColor: '#ffffff', color: '#806657', border: '1px solid #806657', padding: '8px 16px', borderRadius: '8px', fontSize: '0.85rem', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', textDecoration: 'none', outline: 'none' }}>
                                                 <Calendar size={14} /> Book Appointment
                                             </button>
@@ -371,7 +371,7 @@ const Navbar = () => {
 
                 {/* Sidebar Bottom CTAs */}
                 <div className="sidebar-footer">
-                    <Link to="/contact" style={{ textDecoration: 'none' }} onClick={closeSidebar}>
+                    <Link to="/booking" style={{ textDecoration: 'none' }} onClick={closeSidebar}>
                         <button className="btn-primary sidebar-booking-btn" style={{ width: '100%', marginBottom: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                             <Calendar size={18} />
                             <span>Book Appointment</span>

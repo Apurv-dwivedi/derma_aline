@@ -17,6 +17,7 @@ import Home from './pages/Home.jsx';
 import About from './pages/About.jsx';
 import Treatments from './pages/Treatments.jsx';
 import Contact from './pages/Contact.jsx';
+import Booking from './pages/Booking.jsx';
 import Privacy from './pages/Privacy.jsx';
 
 // Dynamic import with automatic deployment synchronization retry
@@ -207,6 +208,9 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/treatments" element={<Treatments />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/booking" element={<Booking />} />
+              <Route path="/appointment" element={<Booking />} />
+              <Route path="/book-appointment" element={<Booking />} />
               <Route path="/privacy" element={<Privacy />} />
 
               {/* Portal 3: Client Portal Routes (Self-Registration with Email OTP, Login, Dashboard) */}

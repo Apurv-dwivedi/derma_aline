@@ -206,7 +206,7 @@ const Home = () => {
               </p>
             </div>
             <button 
-              onClick={() => navigate('/contact?treatment=' + encodeURIComponent('HydraFacial Glow'))}
+              onClick={() => navigate('/booking?treatment=' + encodeURIComponent('HydraFacial Glow'))}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#fcf9f5', border: '1px solid #ded4c9', color: '#5a4638', fontWeight: '600', fontSize: '0.88rem', cursor: 'pointer' }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={14} /> Book Appointment</span>
@@ -225,7 +225,7 @@ const Home = () => {
               </p>
             </div>
             <button 
-              onClick={() => navigate('/contact?treatment=' + encodeURIComponent('Laser Hair Reduction'))}
+              onClick={() => navigate('/booking?treatment=' + encodeURIComponent('Laser Hair Reduction'))}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#fcf9f5', border: '1px solid #ded4c9', color: '#5a4638', fontWeight: '600', fontSize: '0.88rem', cursor: 'pointer' }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={14} /> Book Appointment</span>
@@ -244,7 +244,7 @@ const Home = () => {
               </p>
             </div>
             <button 
-              onClick={() => navigate('/contact?treatment=' + encodeURIComponent('Carbon Laser Peel'))}
+              onClick={() => navigate('/booking?treatment=' + encodeURIComponent('Carbon Laser Peel'))}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#fcf9f5', border: '1px solid #ded4c9', color: '#5a4638', fontWeight: '600', fontSize: '0.88rem', cursor: 'pointer' }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={14} /> Book Appointment</span>
@@ -263,7 +263,7 @@ const Home = () => {
               </p>
             </div>
             <button 
-              onClick={() => navigate('/contact?treatment=' + encodeURIComponent('Skin Rejuvenation'))}
+              onClick={() => navigate('/booking?treatment=' + encodeURIComponent('Skin Rejuvenation'))}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#fcf9f5', border: '1px solid #ded4c9', color: '#5a4638', fontWeight: '600', fontSize: '0.88rem', cursor: 'pointer' }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={14} /> Book Appointment</span>

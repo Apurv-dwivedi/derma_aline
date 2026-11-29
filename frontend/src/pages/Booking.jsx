@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Calendar as CalendarIcon, Clock, User, Phone, Mail, FileText } from 'lucide-react';
 import API from '../services/api';
 import { TREATMENTS_DATA } from '../data/treatmentsData';
@@ -6,12 +7,16 @@ import { getTodayLocalDateString } from '../utils/authSession';
 import '../styles/pages.css';
 
 const Booking = () => {
+  const [searchParams] = useSearchParams();
+  const requestedTreatment = searchParams.get('treatment') || '';
+  const [lastRequestedTreatment, setLastRequestedTreatment] = useState(requestedTreatment);
+
   const [treatments, setTreatments] = useState([]);
   const [formData, setFormData] = useState({
     patientName: localStorage.getItem('fullName') || '',
-    email: '',
+    email: localStorage.getItem('email') || '',
     phone: '',
-    treatmentName: '',
+    treatmentName: requestedTreatment,
     appointmentDate: '',
     appointmentTime: '10:00 AM',
     notes: '',
@@ -26,22 +31,41 @@ const Booking = () => {
     "10:00 AM", "11:00 AM", "12:00 PM", "01:30 PM", "03:00 PM", "04:30 PM", "05:30 PM", "06:30 PM"
   ];
 
+  if (requestedTreatment !== lastRequestedTreatment) {
+    setLastRequestedTreatment(requestedTreatment);
+    if (requestedTreatment) {
+      setFormData((prev) => ({ ...prev, treatmentName: requestedTreatment }));
+    }
+  }
+
   useEffect(() => {
     // Fetch dynamic treatments from the database, falling back to verified clinic menu if none returned
     const fetchTreatments = async () => {
       try {
         const res = await API.get('/treatments/active');
         const dbList = Array.isArray(res.data) ? res.data : [];
-        const options = dbList.length > 0
+        let options = dbList.length > 0
           ? dbList
           : TREATMENTS_DATA.map((t) => ({ id: t.id, name: t.name }));
+        if (
+          requestedTreatment &&
+          !options.some((opt) => opt.name?.toLowerCase() === requestedTreatment.toLowerCase())
+        ) {
+          options = [{ id: 'requested-treatment', name: requestedTreatment }, ...options];
+        }
         setTreatments(options);
         if (options.length > 0) {
           setFormData((prev) => ({ ...prev, treatmentName: prev.treatmentName || options[0].name }));
         }
       } catch (err) {
         console.error("Failed to load treatments:", err);
-        const fallback = TREATMENTS_DATA.map((t) => ({ id: t.id, name: t.name }));
+        let fallback = TREATMENTS_DATA.map((t) => ({ id: t.id, name: t.name }));
+        if (
+          requestedTreatment &&
+          !fallback.some((opt) => opt.name?.toLowerCase() === requestedTreatment.toLowerCase())
+        ) {
+          fallback = [{ id: 'requested-treatment', name: requestedTreatment }, ...fallback];
+        }
         setTreatments(fallback);
         if (fallback.length > 0) {
           setFormData((prev) => ({ ...prev, treatmentName: prev.treatmentName || fallback[0].name }));
@@ -49,7 +73,7 @@ const Booking = () => {
       }
     };
     fetchTreatments();
-  }, []);
+  }, [requestedTreatment]);
 
   useEffect(() => {
     if (!formData.appointmentDate) {
@@ -115,7 +139,7 @@ const Booking = () => {
     <div className="internal-page">
       <div className="page-header" style={{ textAlign: 'center', maxWidth: '600px', margin: '0 auto 40px auto' }}>
         <h1>Book Your Consultation</h1>
-        <p style={{ color: 'var(--text-light)', marginTop: '10px' }}>
+        <p style={{ color: '#f8fafc', marginTop: '10px', opacity: 1 }}>
           Schedule a personalized skin assessment with our expert dermatologists.
         </p>
       </div>
