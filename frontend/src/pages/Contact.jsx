@@ -77,9 +77,9 @@ const Contact = () => {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '40px', flexWrap: 'wrap' }}>
+      <div className="contact-layout-grid" style={{ display: 'flex', gap: '32px', flexWrap: 'wrap' }}>
         {/* Contact Form */}
-        <div style={{ flex: '1', minWidth: '300px', backgroundColor: 'var(--bg-white)', padding: '40px', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)', border: '1px solid var(--border-light)' }}>
+        <div className="contact-form-card" style={{ flex: '1', minWidth: 'min(100%, 280px)', backgroundColor: 'var(--bg-white)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)', border: '1px solid var(--border-light)' }}>
           <h2 style={{ fontSize: '1.4rem', color: 'var(--color-primary)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Calendar size={22} color="var(--color-accent)" /> 
             {treatmentParam ? 'Appointment Request Form' : 'Send us a Message'}
@@ -155,8 +155,8 @@ const Contact = () => {
         </div>
 
         {/* Contact Information */}
-        <div style={{ flex: '1', minWidth: '300px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div style={{ backgroundColor: 'var(--color-primary)', color: '#fff', padding: '40px', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)' }}>
+        <div style={{ flex: '1', minWidth: 'min(100%, 280px)', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="contact-info-card" style={{ backgroundColor: 'var(--color-primary)', color: '#fff', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)' }}>
             <h3 style={{ fontSize: '1.4rem', marginBottom: '25px', fontFamily: 'var(--font-heading)' }}>Clinic Information</h3>
 
             <div style={{ display: 'flex', gap: '15px', marginBottom: '20px' }}>
@@ -177,9 +177,9 @@ const Contact = () => {
 
             <div style={{ display: 'flex', gap: '15px', marginBottom: '20px' }}>
               <Mail size={24} color="var(--color-accent)" style={{ flexShrink: 0 }} />
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <h4 style={{ fontSize: '1.1rem', marginBottom: '5px' }}>Email Support</h4>
-                <a href="mailto:dermaalineaesthetics@gmail.com" style={{ color: '#ccc', textDecoration: 'none' }}>dermaalineaesthetics@gmail.com</a>
+                <a href="mailto:dermaalineaesthetics@gmail.com" style={{ color: '#ccc', textDecoration: 'none', wordBreak: 'break-word', overflowWrap: 'anywhere' }}>dermaalineaesthetics@gmail.com</a>
               </div>
             </div>
 

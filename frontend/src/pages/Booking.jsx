@@ -158,7 +158,7 @@ const Booking = () => {
         )}
 
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '18px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '18px' }}>
             <div className="form-group">
               <label className="form-label booking-field-label"><User size={15} color="#806657" /> Full Name</label>
               <input type="text" name="patientName" value={formData.patientName} onChange={handleInputChange} className="form-input booking-field-input" placeholder="Your full name" required />
@@ -182,7 +182,7 @@ const Booking = () => {
             </select>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '18px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '18px' }}>
             <div className="form-group">
               <label className="form-label booking-field-label"><CalendarIcon size={15} color="#806657" /> Preferred Date</label>
               <input type="date" name="appointmentDate" value={formData.appointmentDate} onChange={handleInputChange} className="form-input booking-field-input" required min={getTodayLocalDateString()} />

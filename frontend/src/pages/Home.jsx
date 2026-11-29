@@ -14,7 +14,7 @@ const Home = () => {
       {/* Hero Section */}
       <div className="home-hero-card">
         <div className="home-hero-content">
-          <div style={{
+          <div className="home-hero-badge" style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
