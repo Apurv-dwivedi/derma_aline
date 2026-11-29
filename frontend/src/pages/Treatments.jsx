@@ -194,7 +194,7 @@ const Treatments = () => {
             </button>
 
             <Link 
-              to="/contact" 
+              to="/booking" 
               className="btn-clinic-outline"
               aria-label="Book a consultation at Derma Aline Aesthetics"
             >
@@ -367,7 +367,7 @@ const Treatments = () => {
                             </a>
 
                             <Link 
-                              to={`/contact?treatment=${encodeURIComponent(treatment.name)}`}
+                              to={`/booking?treatment=${encodeURIComponent(treatment.name)}`}
                               className="btn-card-consult"
                               title={`Book appointment for ${treatment.name}`}
                               style={{ textDecoration: 'none' }}
@@ -435,7 +435,7 @@ const Treatments = () => {
 
           <div className="treatment-cta-buttons">
             <Link 
-              to="/contact" 
+              to="/booking" 
               className="btn-cta-consult"
               aria-label="Book your clinical consultation online"
             >
