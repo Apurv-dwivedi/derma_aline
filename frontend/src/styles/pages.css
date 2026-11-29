@@ -537,3 +537,41 @@
   }
 }
 
+/* Home Editorial Hero Background */
+.home-hero-card {
+  text-align: left;
+  padding: 68px 48px;
+  background-color: #F7F4EE;
+  background-image:
+    linear-gradient(90deg, #F7F4EE 0%, #F7F4EE 42%, rgba(247, 244, 238, 0.25) 62%, transparent 100%),
+    url('/hero-clinic-editorial.webp');
+  background-position: right center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  border-radius: var(--radius-lg, 12px);
+  margin-bottom: 40px;
+  border: 1px solid var(--border-light, #e2d9cf);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.home-hero-content {
+  max-width: 580px;
+}
+
+.home-hero-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .home-hero-card {
+    padding: 40px 22px;
+    background-image:
+      linear-gradient(180deg, rgba(247, 244, 238, 0.92) 0%, rgba(247, 244, 238, 0.85) 100%),
+      url('/hero-clinic-editorial.webp');
+    background-position: right bottom;
+  }
+}
+

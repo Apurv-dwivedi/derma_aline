@@ -12,104 +12,98 @@ const Home = () => {
   return (
     <div className="internal-page">
       {/* Hero Section */}
-      <div style={{ 
-        textAlign: 'center', 
-        padding: '75px 20px', 
-        background: 'linear-gradient(135deg, #FAF7F2 0%, #EFE9DF 100%)', 
-        borderRadius: 'var(--radius-lg, 12px)', 
-        marginBottom: '40px', 
-        border: '1px solid var(--border-light, #e2d9cf)', 
-        boxShadow: '0 4px 20px rgba(0,0,0,0.03)' 
-      }}>
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '6px 14px',
-          backgroundColor: '#ffffff',
-          borderRadius: '20px',
-          border: '1px solid #d9cbbe',
-          color: '#5a4638',
-          fontSize: '0.82rem',
-          fontWeight: '600',
-          textTransform: 'uppercase',
-          letterSpacing: '1px',
-          marginBottom: '20px'
-        }}>
-          <Sparkles size={14} color="#806657" />
-          <span>Advanced Clinical Aesthetics &bull; Rajouri Garden</span>
-        </div>
+      <div className="home-hero-card">
+        <div className="home-hero-content">
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '6px 14px',
+            backgroundColor: '#ffffff',
+            borderRadius: '20px',
+            border: '1px solid #d9cbbe',
+            color: '#5a4638',
+            fontSize: '0.82rem',
+            fontWeight: '600',
+            textTransform: 'uppercase',
+            letterSpacing: '1px',
+            marginBottom: '20px'
+          }}>
+            <Sparkles size={14} color="#806657" />
+            <span>Advanced Clinical Aesthetics &bull; Rajouri Garden</span>
+          </div>
 
-        <h1 style={{ 
-          fontSize: 'clamp(2.1rem, 5vw, 3.2rem)', 
-          color: 'var(--color-primary, #5a4638)', 
-          fontFamily: 'var(--font-heading, serif)', 
-          marginBottom: '18px',
-          lineHeight: '1.2',
-          fontWeight: '700'
-        }}>
-          Redefining Your Natural Radiance
-        </h1>
+          <h1 style={{ 
+            fontSize: 'clamp(2.1rem, 5vw, 3.2rem)', 
+            color: 'var(--color-primary, #5a4638)', 
+            fontFamily: 'var(--font-heading, serif)', 
+            marginBottom: '18px',
+            lineHeight: '1.2',
+            fontWeight: '700'
+          }}>
+            Redefining Your Natural Radiance
+          </h1>
 
-        <p style={{ 
-          fontSize: 'clamp(1rem, 2.5vw, 1.15rem)', 
-          color: 'var(--text-light, #666666)', 
-          maxWidth: '680px', 
-          margin: '0 auto 30px auto',
-          lineHeight: '1.7'
-        }}>
-          Experience bespoke dermatological care, non-invasive skin rejuvenation, and laser aesthetics delivered by certified skin practitioners in a calming luxury sanctuary.
-        </p>
+          <p style={{ 
+            fontSize: 'clamp(1rem, 2.5vw, 1.15rem)', 
+            color: 'var(--text-light, #666666)', 
+            maxWidth: '560px', 
+            margin: '0 0 30px 0',
+            lineHeight: '1.7'
+          }}>
+            Experience bespoke dermatological care, non-invasive skin rejuvenation, and laser aesthetics delivered by certified skin practitioners in a calming luxury sanctuary.
+          </p>
 
-        <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button 
-            className="btn-primary" 
-            onClick={() => navigate('/contact')}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 26px', fontSize: '1rem' }}
-          >
-            <Mail size={18} />
-            <span>Enquire Consultation</span>
-          </button>
+          <div className="home-hero-actions">
+            <button 
+              className="btn-primary" 
+              onClick={() => navigate('/contact')}
+              style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 26px', fontSize: '1rem' }}
+            >
+              <Mail size={18} />
+              <span>Enquire Consultation</span>
+            </button>
 
-          <button 
-            onClick={() => navigate('/client/login')}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '8px', 
-              padding: '12px 24px', 
-              fontSize: '1rem',
-              backgroundColor: '#ffffff',
-              color: '#5a4638',
-              border: '1px solid #d9cbbe',
-              borderRadius: '8px',
-              fontWeight: '600',
-              cursor: 'pointer'
-            }}
-          >
-            <span>Client Suite</span>
-            <ChevronRight size={16} />
-          </button>
-          
-          <button 
-            onClick={() => navigate('/treatments')}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '8px', 
-              padding: '12px 24px', 
-              fontSize: '1rem',
-              backgroundColor: 'transparent',
-              color: '#5a4638',
-              border: '1px solid #d9cbbe',
-              borderRadius: '8px',
-              fontWeight: '600',
-              cursor: 'pointer'
-            }}
-          >
-            <span>Explore Menu</span>
-            <ChevronRight size={16} />
-          </button>
+            <button 
+              onClick={() => navigate('/client/login')}
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '8px', 
+                padding: '12px 24px', 
+                fontSize: '1rem',
+                backgroundColor: '#ffffff',
+                color: '#5a4638',
+                border: '1px solid #d9cbbe',
+                borderRadius: '8px',
+                fontWeight: '600',
+                cursor: 'pointer'
+              }}
+            >
+              <span>Client Suite</span>
+              <ChevronRight size={16} />
+            </button>
+            
+            <button 
+              onClick={() => navigate('/treatments')}
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '8px', 
+                padding: '12px 24px', 
+                fontSize: '1rem',
+                backgroundColor: '#ffffff',
+                color: '#5a4638',
+                border: '1px solid #d9cbbe',
+                borderRadius: '8px',
+                fontWeight: '600',
+                cursor: 'pointer'
+              }}
+            >
+              <span>Explore Menu</span>
+              <ChevronRight size={16} />
+            </button>
+          </div>
         </div>
       </div>
 
