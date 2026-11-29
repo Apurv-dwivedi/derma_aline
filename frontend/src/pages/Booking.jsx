@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Calendar as CalendarIcon, Clock, User, Phone, Mail, FileText } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, User, Phone, Mail, FileText, Sparkles } from 'lucide-react';
 import API from '../services/api';
 import { TREATMENTS_DATA } from '../data/treatmentsData';
 import { getTodayLocalDateString } from '../utils/authSession';
@@ -136,55 +136,60 @@ const Booking = () => {
   };
 
   return (
-    <div className="internal-page">
-      <div className="page-header" style={{ textAlign: 'center', maxWidth: '600px', margin: '0 auto 40px auto' }}>
+    <div className="internal-page booking-page-bg">
+      <div className="page-header booking-header-card">
         <h1>Book Your Consultation</h1>
-        <p style={{ color: '#f8fafc', marginTop: '10px', opacity: 1 }}>
+        <div className="booking-header-divider" aria-hidden="true">
+          <span className="booking-header-line" />
+          <Sparkles size={15} />
+          <span className="booking-header-line" />
+        </div>
+        <p>
           Schedule a personalized skin assessment with our expert dermatologists.
         </p>
       </div>
 
-      <div style={{ maxWidth: '700px', margin: '0 auto', backgroundColor: 'var(--bg-white)', padding: 'clamp(20px, 4vw, 40px)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)', border: '1px solid var(--border-light)' }}>
+      <div className="booking-form-card">
         
         {status.message && (
-          <div style={{ padding: '15px', marginBottom: '25px', borderRadius: '8px', backgroundColor: status.type === 'success' ? '#d4edda' : '#f8d7da', color: status.type === 'success' ? '#155724' : '#721c24', fontWeight: '600', textAlign: 'center' }}>
+          <div style={{ padding: '15px', marginBottom: '22px', borderRadius: '8px', backgroundColor: status.type === 'success' ? '#d4edda' : '#f8d7da', color: status.type === 'success' ? '#155724' : '#721c24', fontWeight: '600', textAlign: 'center' }}>
             {status.message}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '25px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '18px' }}>
             <div className="form-group">
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><User size={16} /> Full Name</label>
-              <input type="text" name="patientName" value={formData.patientName} onChange={handleInputChange} className="form-input" required style={{ width: '100%', padding: '12px' }} />
+              <label className="form-label booking-field-label"><User size={15} color="#806657" /> Full Name</label>
+              <input type="text" name="patientName" value={formData.patientName} onChange={handleInputChange} className="form-input booking-field-input" placeholder="Your full name" required />
             </div>
             <div className="form-group">
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Phone size={16} /> Phone Number</label>
-              <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} className="form-input" required style={{ width: '100%', padding: '12px' }} />
+              <label className="form-label booking-field-label"><Phone size={15} color="#806657" /> Phone Number</label>
+              <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} className="form-input booking-field-input" placeholder="+91 98765 43210" required />
             </div>
           </div>
 
-          <div className="form-group" style={{ marginBottom: '25px' }}>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Mail size={16} /> Email Address</label>
-            <input type="email" name="email" value={formData.email} onChange={handleInputChange} className="form-input" required style={{ width: '100%', padding: '12px' }} />
+          <div className="form-group" style={{ marginBottom: '18px' }}>
+            <label className="form-label booking-field-label"><Mail size={15} color="#806657" /> Email Address</label>
+            <input type="email" name="email" value={formData.email} onChange={handleInputChange} className="form-input booking-field-input" placeholder="you@example.com" required />
           </div>
 
-          <div className="form-group" style={{ marginBottom: '25px' }}>
-            <label className="form-label">Select Treatment</label>
-            <select name="treatmentName" value={formData.treatmentName} onChange={handleInputChange} className="form-input" required style={{ width: '100%', padding: '12px' }}>
+          <div className="form-group" style={{ marginBottom: '18px' }}>
+            <label className="form-label booking-field-label"><Sparkles size={15} color="#806657" /> Select Treatment</label>
+            <select name="treatmentName" value={formData.treatmentName} onChange={handleInputChange} className="form-input booking-field-input" required>
               {treatments.length === 0 ? <option value="">Loading treatments...</option> : null}
               {treatments.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
             </select>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '25px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '18px' }}>
             <div className="form-group">
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><CalendarIcon size={16} /> Preferred Date</label>
-              <input type="date" name="appointmentDate" value={formData.appointmentDate} onChange={handleInputChange} className="form-input" required min={getTodayLocalDateString()} style={{ width: '100%', padding: '12px' }} />
+              <label className="form-label booking-field-label"><CalendarIcon size={15} color="#806657" /> Preferred Date</label>
+              <input type="date" name="appointmentDate" value={formData.appointmentDate} onChange={handleInputChange} className="form-input booking-field-input" required min={getTodayLocalDateString()} />
             </div>
             <div className="form-group">
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Clock size={16} /> Preferred Time</label>
-              <select name="appointmentTime" value={formData.appointmentTime} onChange={handleInputChange} className="form-input" style={{ width: '100%', padding: '12px' }}>
+              <label className="form-label booking-field-label"><Clock size={15} color="#806657" /> Preferred Time</label>
+              <select name="appointmentTime" value={formData.appointmentTime} onChange={handleInputChange} className="form-input booking-field-input">
                 {timeSlots.map((time) => {
                   const isAvailable = slotAvailability ? slotAvailability[time] !== false : true;
                   return (
@@ -197,21 +202,22 @@ const Booking = () => {
             </div>
           </div>
 
-          <div className="form-group" style={{ marginBottom: '20px' }}>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><FileText size={16} /> Optional Notes</label>
-            <textarea name="notes" value={formData.notes} onChange={handleInputChange} className="form-input" rows="3" placeholder="Any specific skin concerns?" style={{ width: '100%', padding: '12px' }}></textarea>
+          <div className="form-group" style={{ marginBottom: '18px' }}>
+            <label className="form-label booking-field-label"><FileText size={15} color="#806657" /> Optional Notes</label>
+            <textarea name="notes" value={formData.notes} onChange={handleInputChange} className="form-input booking-field-input" rows="3" placeholder="Any specific skin concerns?"></textarea>
           </div>
 
           {/* Privacy & Data Consent Checkbox */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '30px', backgroundColor: '#f8f9fa', padding: '15px', borderRadius: '8px', border: '1px solid var(--border-light)' }}>
-            <input type="checkbox" name="consent" checked={formData.consent} onChange={handleInputChange} id="consent-checkbox" style={{ marginTop: '4px', width: '18px', height: '18px', cursor: 'pointer' }} />
-            <label htmlFor="consent-checkbox" style={{ fontSize: '0.9rem', color: 'var(--text-light)', cursor: 'pointer', lineHeight: '1.4' }}>
-              I consent to Derma Aline collecting and securely storing my provided medical details and contact information in accordance with the <a href="/privacy" target="_blank" style={{ color: 'var(--color-primary)', fontWeight: '600' }}>Privacy Policy</a>.
+          <div className="booking-consent-box">
+            <input type="checkbox" name="consent" checked={formData.consent} onChange={handleInputChange} id="consent-checkbox" style={{ marginTop: '3px', width: '17px', height: '17px', cursor: 'pointer', flexShrink: 0 }} />
+            <label htmlFor="consent-checkbox" style={{ fontSize: '0.86rem', color: '#5a4638', cursor: 'pointer', lineHeight: '1.45' }}>
+              I consent to Derma Aline collecting and securely storing my provided medical details and contact information in accordance with the <a href="/privacy" target="_blank" style={{ color: '#2b7bb9', fontWeight: '600', textDecoration: 'underline' }}>Privacy Policy</a>.
             </label>
           </div>
 
-          <button type="submit" className="btn-primary" disabled={loading} style={{ width: '100%', padding: '16px', fontSize: '1.1rem', fontWeight: '700' }}>
-            {loading ? 'Confirming...' : 'Confirm Appointment'}
+          <button type="submit" className="btn-primary booking-submit-btn" disabled={loading}>
+            <CalendarIcon size={18} />
+            <span>{loading ? 'Confirming...' : 'Confirm Appointment'}</span>
           </button>
         </form>
       </div>
