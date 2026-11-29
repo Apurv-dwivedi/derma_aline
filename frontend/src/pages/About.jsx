@@ -4,10 +4,10 @@ import '../styles/pages.css';
 const About = () => {
   return (
     <div className="internal-page">
-      <div className="page-header" style={{ textAlign: 'center', marginBottom: '50px' }}>
-        <Sparkles size={36} color="var(--color-accent)" style={{ marginBottom: '15px' }} />
+      <div className="page-header about-page-header" style={{ textAlign: 'center', marginBottom: '50px' }}>
+        <Sparkles size={36} color="#806657" style={{ marginBottom: '15px' }} />
         <h1>About Derma Aline Aesthetics</h1>
-        <p style={{ color: 'var(--text-light)', maxWidth: '700px', margin: '10px auto 0 auto' }}>
+        <p style={{ color: '#5a4638', maxWidth: '640px', margin: '10px auto 0 auto' }}>
           Where advanced medical dermatology meets luxurious comfort in the heart of Rajouri Garden, New Delhi.
         </p>
       </div>
