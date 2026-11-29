@@ -18,7 +18,13 @@
   position: relative;
   text-align: center;
   padding: 70px 24px 60px;
-  background: linear-gradient(135deg, #FAF7F2 0%, #EFE9DF 100%);
+  background-color: #FAF7F2;
+  background-image:
+    radial-gradient(ellipse at center, rgba(250, 247, 242, 0.88) 0%, rgba(250, 247, 242, 0.62) 48%, rgba(250, 247, 242, 0.10) 80%),
+    url('/bg-silk-emblem.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border-bottom: 1px solid var(--border-light, #E2D9CF);
 }
 

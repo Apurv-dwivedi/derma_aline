@@ -458,14 +458,7 @@ const ClientAuth = () => {
   };
 
   return (
-    <div style={{
-      minHeight: '85vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '40px 20px',
-      backgroundColor: '#fbf9f6'
-    }}>
+    <div className="client-auth-page-bg">
       <div style={{
         width: '100%',
         maxWidth: mode === 'register' ? '540px' : '440px',
