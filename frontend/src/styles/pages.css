@@ -587,9 +587,7 @@
 /* About, Client Auth & Contact Page Background Images */
 .about-page-header {
   background-color: #FAF7F2;
-  background-image:
-    radial-gradient(ellipse at center, rgba(250, 247, 242, 0.88) 0%, rgba(250, 247, 242, 0.68) 46%, rgba(250, 247, 242, 0.08) 78%),
-    url('/bg-clinic-panorama.webp');
+  background-image: url('/bg-clinic-panorama.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
