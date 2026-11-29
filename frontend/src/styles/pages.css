@@ -905,6 +905,35 @@
   gap: 8px;
 }
 
+/* Staff & Owner Portal Login Theme */
+.staff-auth-page-bg {
+  min-height: 82vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 20px;
+  border-radius: var(--radius-lg, 12px);
+  border: 1px solid var(--border-light, #e2d9cf);
+  background-color: #F7F4EE;
+  background-image: url('/bg-staff-portal.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.staff-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 36px 28px;
+  border-radius: 14px;
+  border: 1px solid #e6ded5;
+  box-shadow: 0 12px 34px rgba(44, 34, 30, 0.08);
+}
+
 @media (max-width: 768px) {
   .booking-page-bg {
     padding: 22px 12px 32px;
@@ -925,6 +954,20 @@
   }
 
   .booking-field-input {
+    font-size: 16px;
+  }
+
+  .staff-auth-page-bg {
+    min-height: auto;
+    padding: 24px 12px;
+  }
+
+  .staff-auth-card {
+    padding: 24px 18px;
+    border-radius: 12px;
+  }
+
+  .staff-auth-card .form-input {
     font-size: 16px;
   }
 }
