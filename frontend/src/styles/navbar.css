@@ -284,5 +284,24 @@
   }
   .nav-container {
     height: 70px;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-logo {
+    gap: 10px !important;
+  }
+  .nav-logo img {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  .nav-logo span:first-child {
+    font-size: 1.12rem !important;
+    letter-spacing: 1.6px !important;
+  }
+  .nav-logo span:last-child {
+    font-size: 0.56rem !important;
+    letter-spacing: 3.5px !important;
   }
 }

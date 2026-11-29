@@ -691,18 +691,29 @@
 
 @media (max-width: 640px) {
   .treatment-hero {
-    padding: 45px 16px 35px;
+    padding: 36px 14px 30px;
+    background-image:
+      linear-gradient(180deg, rgba(250, 247, 242, 0.76) 0%, rgba(250, 247, 242, 0.45) 65%, rgba(250, 247, 242, 0.18) 100%),
+      url('/bg-silk-emblem.webp');
+    background-position: left bottom;
+    background-size: cover;
+  }
+  .treatment-hero-badge {
+    font-size: 0.68rem;
+    padding: 5px 10px;
+    letter-spacing: 0.04em;
+    max-width: 100%;
   }
   .treatment-hero-title {
-    font-size: 1.95rem;
+    font-size: 1.9rem;
   }
   .treatment-hero-subtitle {
     font-size: 0.92rem;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
   }
   .treatment-controls-bar {
     padding: 12px 10px 10px;
-    top: 56px;
+    top: 70px;
   }
   .treatment-search-row {
     flex-direction: column;

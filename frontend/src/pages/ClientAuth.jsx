@@ -459,15 +459,12 @@ const ClientAuth = () => {
 
   return (
     <div className="client-auth-page-bg">
-      <div style={{
-        width: '100%',
-        maxWidth: mode === 'register' ? '540px' : '440px',
-        backgroundColor: '#ffffff',
-        borderRadius: '16px',
-        padding: '38px',
-        border: '1px solid #ebdcd0',
-        boxShadow: '0 10px 30px rgba(44, 34, 30, 0.05)'
-      }}>
+      <div
+        className="client-auth-card"
+        style={{
+          maxWidth: mode === 'register' ? '540px' : '440px',
+        }}
+      >
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
           <div style={{

@@ -199,7 +199,7 @@ function App() {
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <Navbar />
 
-        <main className="container" style={{ flex: 1, padding: '40px 20px' }}>
+        <main className="container site-main" style={{ flex: 1 }}>
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
               <Routes>

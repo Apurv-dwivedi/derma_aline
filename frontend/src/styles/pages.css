@@ -546,6 +546,12 @@
   }
 }
 
+/* Global Main Content Container Padding */
+.site-main {
+  padding: 40px 20px;
+  width: 100%;
+}
+
 /* Home Editorial Hero Background */
 .home-hero-card {
   text-align: left;
@@ -575,12 +581,38 @@
 }
 
 @media (max-width: 768px) {
+  .site-main {
+    padding: 18px 12px 32px;
+  }
+
   .home-hero-card {
-    padding: 40px 22px;
+    padding: 32px 18px 175px;
+    margin-bottom: 28px;
     background-image:
-      linear-gradient(180deg, rgba(247, 244, 238, 0.92) 0%, rgba(247, 244, 238, 0.85) 100%),
+      linear-gradient(180deg, #F7F4EE 0%, rgba(247, 244, 238, 0.94) 56%, rgba(247, 244, 238, 0.22) 86%, transparent 100%),
       url('/hero-clinic-editorial.webp');
     background-position: right bottom;
+    background-size: cover;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-hero-badge {
+    font-size: 0.68rem !important;
+    padding: 5px 10px !important;
+    letter-spacing: 0.4px !important;
+    max-width: 100%;
+  }
+
+  .home-hero-actions button {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
+    padding: 11px 12px !important;
+    font-size: 0.9rem !important;
+  }
+
+  .home-hero-actions button:first-child {
+    flex: 1 1 100%;
   }
 }
 
@@ -619,6 +651,20 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+}
+
+.client-auth-card {
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 38px;
+  border: 1px solid #ebdcd0;
+  box-shadow: 0 10px 30px rgba(44, 34, 30, 0.05);
+}
+
+.contact-form-card,
+.contact-info-card {
+  padding: 40px;
 }
 
 .contact-hero-banner {
@@ -687,25 +733,58 @@
   max-width: 500px;
 }
 
+@media (max-width: 900px) {
+  .client-auth-page-bg {
+    padding: 28px 14px;
+    min-height: auto;
+  }
+
+  .booking-page-bg {
+    background-image:
+      linear-gradient(180deg, rgba(250, 247, 242, 0.20) 0%, rgba(214, 229, 241, 0.72) 55%, #d6e5f1 100%),
+      url('/bg-booking-page.webp');
+    background-size: 100% 100%, cover;
+    background-position: center top, center top;
+  }
+}
+
 @media (max-width: 768px) {
   .about-page-header {
-    padding: 40px 18px;
+    padding: 28px 16px 145px;
     background-image:
-      linear-gradient(180deg, rgba(250, 247, 242, 0.86) 0%, rgba(250, 247, 242, 0.90) 100%),
+      linear-gradient(180deg, rgba(250, 247, 242, 0.97) 0%, rgba(250, 247, 242, 0.92) 64%, rgba(250, 247, 242, 0.08) 92%),
       url('/bg-clinic-panorama.webp');
+    background-size: 100% 100%, 160% auto;
+    background-position: center top, 92% bottom;
   }
 
   .client-auth-page-bg {
-    padding: 28px 14px;
+    padding: 20px 12px;
+    min-height: auto;
+  }
+
+  .client-auth-card {
+    padding: 24px 16px;
+    border-radius: 12px;
   }
 
   .contact-hero-banner {
-    padding: 36px 16px;
-    margin-bottom: 32px;
+    padding: 28px 14px;
+    margin-bottom: 24px;
+    background-image:
+      linear-gradient(180deg, rgba(250, 247, 242, 0.35) 0%, rgba(250, 247, 242, 0.55) 100%),
+      url('/bg-contact-banner.webp');
+    background-size: 100% 100%, cover;
+    background-position: center center, center center;
   }
 
   .contact-hero-card {
-    padding: 26px 18px;
+    padding: 22px 16px;
+  }
+
+  .contact-form-card,
+  .contact-info-card {
+    padding: 24px 16px;
   }
 }
 
@@ -828,17 +907,24 @@
 
 @media (max-width: 768px) {
   .booking-page-bg {
-    padding: 28px 14px 36px;
-    background-size: cover;
-    background-position: center center;
+    padding: 22px 12px 32px;
+    background-image:
+      linear-gradient(180deg, rgba(250, 247, 242, 0.25) 0%, rgba(214, 229, 241, 0.78) 45%, #d6e5f1 75%),
+      url('/bg-booking-page.webp');
+    background-size: 100% 100%, cover;
+    background-position: center top, left top;
   }
 
   .booking-header-card {
-    padding: 24px 18px;
-    margin-bottom: 20px;
+    padding: 20px 16px;
+    margin-bottom: 18px;
   }
 
   .booking-form-card {
-    padding: 22px 18px;
+    padding: 20px 16px;
+  }
+
+  .booking-field-input {
+    font-size: 16px;
   }
 }
