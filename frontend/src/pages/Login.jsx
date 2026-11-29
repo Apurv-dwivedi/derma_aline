@@ -61,22 +61,8 @@ const Login = () => {
   };
 
   return (
-    <div className="internal-page" style={{ 
-      display: 'flex', 
-      justifyContent: 'center', 
-      alignItems: 'center', 
-      minHeight: '80vh',
-      padding: '20px'
-    }}>
-      <div style={{ 
-        width: '100%', 
-        maxWidth: '440px', 
-        backgroundColor: 'var(--bg-white, #ffffff)', 
-        padding: '35px 25px', 
-        borderRadius: '12px', 
-        border: '1px solid var(--border-light, #e2d9cf)', 
-        boxShadow: '0 4px 20px rgba(0,0,0,0.06)' 
-      }}>
+    <div className="internal-page staff-auth-page-bg">
+      <div className="staff-auth-card">
         
         <div style={{ textAlign: 'center', marginBottom: '25px' }}>
           <div style={{
