@@ -48,6 +48,7 @@ const Navbar = () => {
     const isPortalRoute = location.pathname.startsWith('/staff') || 
                           location.pathname.startsWith('/admin') || 
                           location.pathname.startsWith('/client/dashboard');
+    const currentPath = location.pathname.replace(/\/+$/, '') || '/';
 
     return (
         <header className="navbar">
@@ -194,10 +195,34 @@ const Navbar = () => {
                     ) : (
                         /* Public Website Navigation Mode */
                         <>
-                            <Link to="/" className="nav-link">Home</Link>
-                            <Link to="/about" className="nav-link">About</Link>
-                            <Link to="/treatments" className="nav-link">Treatments</Link>
-                            <Link to="/contact" className="nav-link">Contact</Link>
+                            <Link
+                                to="/"
+                                className={`nav-link ${currentPath === '/' ? 'active active-home' : ''}`}
+                                aria-current={currentPath === '/' ? 'page' : undefined}
+                            >
+                                Home
+                            </Link>
+                            <Link
+                                to="/about"
+                                className={`nav-link ${currentPath === '/about' ? 'active active-about' : ''}`}
+                                aria-current={currentPath === '/about' ? 'page' : undefined}
+                            >
+                                About
+                            </Link>
+                            <Link
+                                to="/treatments"
+                                className={`nav-link ${currentPath === '/treatments' ? 'active active-treatments' : ''}`}
+                                aria-current={currentPath === '/treatments' ? 'page' : undefined}
+                            >
+                                Treatments
+                            </Link>
+                            <Link
+                                to="/contact"
+                                className={`nav-link ${currentPath === '/contact' ? 'active active-contact' : ''}`}
+                                aria-current={currentPath === '/contact' ? 'page' : undefined}
+                            >
+                                Contact
+                            </Link>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginLeft: '10px' }}>
                                 {!isLoggedIn ? (
@@ -305,7 +330,7 @@ const Navbar = () => {
 
                 {/* Navigation Links */}
                 <div className="sidebar-nav-list">
-                    <Link to="/" className={`sidebar-nav-item ${location.pathname === '/' ? 'active' : ''}`}>
+                    <Link to="/" className={`sidebar-nav-item ${currentPath === '/' ? 'active active-home' : ''}`} aria-current={currentPath === '/' ? 'page' : undefined}>
                         <div className="sidebar-nav-label">
                             <Home size={18} />
                             <span>Home</span>
@@ -313,7 +338,7 @@ const Navbar = () => {
                         <ChevronRight size={16} className="chevron" />
                     </Link>
 
-                    <Link to="/about" className={`sidebar-nav-item ${location.pathname === '/about' ? 'active' : ''}`}>
+                    <Link to="/about" className={`sidebar-nav-item ${currentPath === '/about' ? 'active active-about' : ''}`} aria-current={currentPath === '/about' ? 'page' : undefined}>
                         <div className="sidebar-nav-label">
                             <Info size={18} />
                             <span>About Clinic</span>
@@ -321,7 +346,7 @@ const Navbar = () => {
                         <ChevronRight size={16} className="chevron" />
                     </Link>
 
-                    <Link to="/treatments" className={`sidebar-nav-item ${location.pathname === '/treatments' ? 'active' : ''}`}>
+                    <Link to="/treatments" className={`sidebar-nav-item ${currentPath === '/treatments' ? 'active active-treatments' : ''}`} aria-current={currentPath === '/treatments' ? 'page' : undefined}>
                         <div className="sidebar-nav-label">
                             <Sparkles size={18} />
                             <span>Aesthetic Treatments</span>
@@ -329,7 +354,7 @@ const Navbar = () => {
                         <ChevronRight size={16} className="chevron" />
                     </Link>
 
-                    <Link to="/contact" className={`sidebar-nav-item ${location.pathname === '/contact' ? 'active' : ''}`}>
+                    <Link to="/contact" className={`sidebar-nav-item ${currentPath === '/contact' ? 'active active-contact' : ''}`} aria-current={currentPath === '/contact' ? 'page' : undefined}>
                         <div className="sidebar-nav-label">
                             <Mail size={18} />
                             <span>Contact & Enquiries</span>

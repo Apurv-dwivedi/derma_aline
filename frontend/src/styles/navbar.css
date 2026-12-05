@@ -26,7 +26,7 @@
 /* Desktop Links */
 .desktop-nav {
   display: flex;
-  gap: 26px;
+  gap: 14px;
   align-items: center;
 }
 
@@ -50,12 +50,81 @@
   font-weight: 500;
   color: var(--text-main, #333333);
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
   position: relative;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 2px;
+  height: 2.5px;
+  border-radius: 999px;
+  background-color: transparent;
+  transform: scaleX(0);
+  transition: transform 0.22s ease, background-color 0.22s ease;
 }
 
 .nav-link:hover {
   color: var(--color-primary, #806657);
+  background-color: #faf7f2;
+}
+
+.nav-link.active {
+  font-weight: 700;
+}
+
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.nav-link.active-home,
+.nav-link.active-home:hover {
+  color: #7a4e32;
+  background-color: #f3eae1;
+  border-color: #dfcbb9;
+}
+
+.nav-link.active-home::after {
+  background-color: #806657;
+}
+
+.nav-link.active-about,
+.nav-link.active-about:hover {
+  color: #9c5b24;
+  background-color: #fbf0e4;
+  border-color: #e8c9a8;
+}
+
+.nav-link.active-about::after {
+  background-color: #b07d4f;
+}
+
+.nav-link.active-treatments,
+.nav-link.active-treatments:hover {
+  color: #9e690c;
+  background-color: #fdf5df;
+  border-color: #ebd494;
+}
+
+.nav-link.active-treatments::after {
+  background-color: #c48a2c;
+}
+
+.nav-link.active-contact,
+.nav-link.active-contact:hover {
+  color: #1f6fa8;
+  background-color: #e6f3fb;
+  border-color: #aed5ee;
+}
+
+.nav-link.active-contact::after {
+  background-color: #7ab2d3;
 }
 
 /* Primary Action Button */
@@ -199,10 +268,34 @@
   color: #806657;
 }
 
+.sidebar-nav-item.active {
+  font-weight: 600;
+}
+
+.sidebar-nav-item.active-home {
+  background-color: #f7f1ea;
+  color: #8b5a3c;
+}
+
+.sidebar-nav-item.active-about {
+  background-color: #fbf4ea;
+  color: #9d6432;
+}
+
+.sidebar-nav-item.active-treatments {
+  background-color: #fdf8ea;
+  color: #a6711e;
+}
+
+.sidebar-nav-item.active-contact {
+  background-color: #ecf5fb;
+  color: #2b7bb9;
+}
+
 .sidebar-nav-item:hover .chevron,
 .sidebar-nav-item.active .chevron {
   transform: translateX(3px);
-  color: #806657;
+  color: currentColor;
 }
 
 .sidebar-nav-item.admin-link {
