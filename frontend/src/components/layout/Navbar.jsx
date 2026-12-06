@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { 
   UserCircle, LogOut, Menu, X, 
-  Home, Info, Sparkles, Mail, Shield, ChevronRight, User, Calendar
+  Home, Info, Layers, Mail, Shield, ChevronRight, User, Calendar
 } from 'lucide-react';
 import { getAuthenticatedSession } from '../../utils/authSession';
 import { performServerLogout } from '../../services/api';
@@ -350,7 +350,7 @@ const Navbar = () => {
 
                     <Link to="/treatments" className={`sidebar-nav-item ${currentPath === '/treatments' ? 'active active-treatments' : ''}`} aria-current={currentPath === '/treatments' ? 'page' : undefined}>
                         <div className="sidebar-nav-label">
-                            <Sparkles size={18} />
+                            <Layers size={18} />
                             <span>Aesthetic Treatments</span>
                         </div>
                         <ChevronRight size={16} className="chevron" />

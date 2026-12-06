@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
-  Search, X, MessageSquare, Calendar, Sparkles, 
+  Search, X, MessageSquare, Calendar, 
   Info, ArrowRight, CheckCircle2 
 } from 'lucide-react';
 import { 
@@ -170,9 +170,14 @@ const Treatments = () => {
           -------------------------------------------------------------------- */}
       <section className="treatment-hero" aria-label="Treatments Introduction">
         <div className="treatment-hero-content">
-          <div className="treatment-hero-badge">
-            <Sparkles size={14} color="#D4AF37" />
-            <span>Clinical Aesthetics &bull; Official Treatment Menu</span>
+          <div style={{
+            color: '#6e5d53',
+            fontSize: '0.84rem',
+            fontWeight: '600',
+            letterSpacing: '0.04em',
+            marginBottom: '10px'
+          }}>
+            Clinical Aesthetics &bull; Official Treatment Menu
           </div>
 
           <h1 className="treatment-hero-title">

@@ -1,8 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { 
-  Sparkles, ShieldCheck, Award, MapPin, Phone, Mail,
-  ExternalLink, Calendar, ChevronRight, 
-  Clock, Droplets, Zap, HeartPulse, UserCheck
+  MapPin, Phone, ExternalLink, ChevronRight, Clock
 } from 'lucide-react';
 import '../styles/pages.css';
 
@@ -14,23 +12,14 @@ const Home = () => {
       {/* Hero Section */}
       <div className="home-hero-card">
         <div className="home-hero-content">
-          <div className="home-hero-badge" style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '6px 14px',
-            backgroundColor: '#ffffff',
-            borderRadius: '20px',
-            border: '1px solid #d9cbbe',
-            color: '#5a4638',
-            fontSize: '0.82rem',
+          <div style={{
+            color: '#6e5d53',
+            fontSize: '0.84rem',
             fontWeight: '600',
-            textTransform: 'uppercase',
-            letterSpacing: '1px',
-            marginBottom: '20px'
+            letterSpacing: '0.04em',
+            marginBottom: '14px'
           }}>
-            <Sparkles size={14} color="#806657" />
-            <span>Advanced Clinical Aesthetics &bull; Rajouri Garden</span>
+            Derma Aline Aesthetics &bull; Rajouri Garden, New Delhi
           </div>
 
           <h1 style={{ 
@@ -51,39 +40,19 @@ const Home = () => {
             margin: '0 0 30px 0',
             lineHeight: '1.7'
           }}>
-            Experience bespoke dermatological care, non-invasive skin rejuvenation, and laser aesthetics delivered by certified skin practitioners in a calming luxury sanctuary.
+            Personalized dermatology, laser aesthetics, and skin rejuvenation led by certified skin practitioners in Rajouri Garden.
           </p>
 
           <div className="home-hero-actions">
             <button 
               className="btn-primary" 
-              onClick={() => navigate('/contact')}
+              onClick={() => navigate('/booking')}
               style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 26px', fontSize: '1rem' }}
             >
-              <Mail size={18} />
-              <span>Enquire Consultation</span>
-            </button>
-
-            <button 
-              onClick={() => navigate('/client/login')}
-              style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '8px', 
-                padding: '12px 24px', 
-                fontSize: '1rem',
-                backgroundColor: '#ffffff',
-                color: '#5a4638',
-                border: '1px solid #d9cbbe',
-                borderRadius: '8px',
-                fontWeight: '600',
-                cursor: 'pointer'
-              }}
-            >
-              <span>Client Suite</span>
+              <span>Book Consultation</span>
               <ChevronRight size={16} />
             </button>
-            
+
             <button 
               onClick={() => navigate('/treatments')}
               style={{ 
@@ -100,8 +69,7 @@ const Home = () => {
                 cursor: 'pointer'
               }}
             >
-              <span>Explore Menu</span>
-              <ChevronRight size={16} />
+              <span>Explore Treatments</span>
             </button>
           </div>
         </div>
@@ -116,65 +84,53 @@ const Home = () => {
       }}>
         <div style={{ 
           background: 'var(--bg-white, #ffffff)', 
-          padding: '28px 24px', 
+          padding: '24px', 
           borderRadius: '12px', 
           border: '1px solid #e6ded5', 
           boxShadow: '0 2px 10px rgba(0,0,0,0.02)' 
         }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#f5efe6', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-            <UserCheck size={24} color="#806657" />
-          </div>
-          <h3 style={{ color: '#3a2d24', marginBottom: '8px', fontSize: '1.2rem', fontWeight: '700' }}>Certified Therapists</h3>
+          <h3 style={{ color: '#3a2d24', marginBottom: '8px', fontSize: '1.15rem', fontWeight: '600' }}>Certified Therapists</h3>
           <p style={{ color: '#7c6a5d', fontSize: '0.92rem', lineHeight: '1.6', margin: 0 }}>
-            Board-certified skin practitioners specializing in personalized dermatological and aesthetics protocols.
+            Experienced skin practitioners specializing in personalized dermatological and aesthetic protocols.
           </p>
         </div>
 
         <div style={{ 
           background: 'var(--bg-white, #ffffff)', 
-          padding: '28px 24px', 
+          padding: '24px', 
           borderRadius: '12px', 
           border: '1px solid #e6ded5', 
           boxShadow: '0 2px 10px rgba(0,0,0,0.02)' 
         }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#f5efe6', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-            <ShieldCheck size={24} color="#806657" />
-          </div>
-          <h3 style={{ color: '#3a2d24', marginBottom: '8px', fontSize: '1.2rem', fontWeight: '700' }}>FDA-Approved Tech</h3>
+          <h3 style={{ color: '#3a2d24', marginBottom: '8px', fontSize: '1.15rem', fontWeight: '600' }}>FDA-Approved Tech</h3>
           <p style={{ color: '#7c6a5d', fontSize: '0.92rem', lineHeight: '1.6', margin: 0 }}>
-            Gold-standard aesthetic lasers and medical-grade sterilization for optimal safety and lasting results.
+            Medical-grade lasers and strict clinical sterilization standards for safety and consistent outcomes.
           </p>
         </div>
 
         <div style={{ 
           background: 'var(--bg-white, #ffffff)', 
-          padding: '28px 24px', 
+          padding: '24px', 
           borderRadius: '12px', 
           border: '1px solid #e6ded5', 
           boxShadow: '0 2px 10px rgba(0,0,0,0.02)' 
         }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#f5efe6', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-            <Award size={24} color="#806657" />
-          </div>
-          <h3 style={{ color: '#3a2d24', marginBottom: '8px', fontSize: '1.2rem', fontWeight: '700' }}>Bespoke Formulations</h3>
+          <h3 style={{ color: '#3a2d24', marginBottom: '8px', fontSize: '1.15rem', fontWeight: '600' }}>Tailored Care Plans</h3>
           <p style={{ color: '#7c6a5d', fontSize: '0.92rem', lineHeight: '1.6', margin: 0 }}>
-            Custom serums and tailored aesthetic programs formulated precisely for your unique skin phenotype.
+            Custom formulations and treatment schedules suited to your individual skin profile and concerns.
           </p>
         </div>
 
         <div style={{ 
           background: 'var(--bg-white, #ffffff)', 
-          padding: '28px 24px', 
+          padding: '24px', 
           borderRadius: '12px', 
           border: '1px solid #e6ded5', 
           boxShadow: '0 2px 10px rgba(0,0,0,0.02)' 
         }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#f5efe6', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-            <Clock size={24} color="#806657" />
-          </div>
-          <h3 style={{ color: '#3a2d24', marginBottom: '8px', fontSize: '1.2rem', fontWeight: '700' }}>Zero Downtime Care</h3>
+          <h3 style={{ color: '#3a2d24', marginBottom: '8px', fontSize: '1.15rem', fontWeight: '600' }}>Minimal Downtime</h3>
           <p style={{ color: '#7c6a5d', fontSize: '0.92rem', lineHeight: '1.6', margin: 0 }}>
-            Gentle lunchtime aesthetic procedures crafted to revitalize your glow with seamless recovery.
+            Gentle in-clinic aesthetic procedures designed for smooth recovery and daily routine comfort.
           </p>
         </div>
       </div>
@@ -186,7 +142,7 @@ const Home = () => {
             Signature Treatments
           </h2>
           <p style={{ color: '#7c6a5d', fontSize: '1rem', maxWidth: '600px', margin: '0 auto' }}>
-            Targeted therapies engineered for deep dermal hydration, brightening, and rejuvenation.
+            Targeted therapies for dermal hydration, skin clarity, and resurfacing.
           </p>
         </div>
 
@@ -197,10 +153,7 @@ const Home = () => {
         }}>
           <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e6ded5', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                <Droplets size={20} color="#806657" />
-                <h4 style={{ fontSize: '1.15rem', color: '#2c221e', margin: 0, fontWeight: '700' }}>HydraFacial Glow</h4>
-              </div>
+              <h4 style={{ fontSize: '1.15rem', color: '#2c221e', margin: '0 0 10px 0', fontWeight: '600' }}>HydraFacial Glow</h4>
               <p style={{ fontSize: '0.9rem', color: '#666', lineHeight: '1.6', marginBottom: '16px' }}>
                 Multi-step medical facial that extracts impurities, hydrates deeply, and infuses antioxidant peptides.
               </p>
@@ -209,17 +162,14 @@ const Home = () => {
               onClick={() => navigate('/booking?treatment=' + encodeURIComponent('HydraFacial Glow'))}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#fcf9f5', border: '1px solid #ded4c9', color: '#5a4638', fontWeight: '600', fontSize: '0.88rem', cursor: 'pointer' }}
             >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={14} /> Book Appointment</span>
+              <span>Book Appointment</span>
               <ChevronRight size={16} />
             </button>
           </div>
 
           <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e6ded5', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                <Zap size={20} color="#806657" />
-                <h4 style={{ fontSize: '1.15rem', color: '#2c221e', margin: 0, fontWeight: '700' }}>Laser Hair Reduction</h4>
-              </div>
+              <h4 style={{ fontSize: '1.15rem', color: '#2c221e', margin: '0 0 10px 0', fontWeight: '600' }}>Laser Hair Reduction</h4>
               <p style={{ fontSize: '0.9rem', color: '#666', lineHeight: '1.6', marginBottom: '16px' }}>
                 Triple-wavelength diode technology delivering virtually painless, permanent follicle reduction for all skin types.
               </p>
@@ -228,17 +178,14 @@ const Home = () => {
               onClick={() => navigate('/booking?treatment=' + encodeURIComponent('Laser Hair Reduction'))}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#fcf9f5', border: '1px solid #ded4c9', color: '#5a4638', fontWeight: '600', fontSize: '0.88rem', cursor: 'pointer' }}
             >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={14} /> Book Appointment</span>
+              <span>Book Appointment</span>
               <ChevronRight size={16} />
             </button>
           </div>
 
           <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e6ded5', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                <Sparkles size={20} color="#806657" />
-                <h4 style={{ fontSize: '1.15rem', color: '#2c221e', margin: 0, fontWeight: '700' }}>Carbon Laser Peel</h4>
-              </div>
+              <h4 style={{ fontSize: '1.15rem', color: '#2c221e', margin: '0 0 10px 0', fontWeight: '600' }}>Carbon Laser Peel</h4>
               <p style={{ fontSize: '0.9rem', color: '#666', lineHeight: '1.6', marginBottom: '16px' }}>
                 Hollywood carbon facial delivering immediate pore tightening, oil balance, and radiant porcelain clarity.
               </p>
@@ -247,17 +194,14 @@ const Home = () => {
               onClick={() => navigate('/booking?treatment=' + encodeURIComponent('Carbon Laser Peel'))}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#fcf9f5', border: '1px solid #ded4c9', color: '#5a4638', fontWeight: '600', fontSize: '0.88rem', cursor: 'pointer' }}
             >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={14} /> Book Appointment</span>
+              <span>Book Appointment</span>
               <ChevronRight size={16} />
             </button>
           </div>
 
           <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e6ded5', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                <HeartPulse size={20} color="#806657" />
-                <h4 style={{ fontSize: '1.15rem', color: '#2c221e', margin: 0, fontWeight: '700' }}>Skin Rejuvenation</h4>
-              </div>
+              <h4 style={{ fontSize: '1.15rem', color: '#2c221e', margin: '0 0 10px 0', fontWeight: '600' }}>Skin Rejuvenation</h4>
               <p style={{ fontSize: '0.9rem', color: '#666', lineHeight: '1.6', marginBottom: '16px' }}>
                 Collagen-stimulating micro-needling and gentle chemical peels for pigmentation, acne scars, and fine lines.
               </p>
@@ -266,7 +210,7 @@ const Home = () => {
               onClick={() => navigate('/booking?treatment=' + encodeURIComponent('Skin Rejuvenation'))}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#fcf9f5', border: '1px solid #ded4c9', color: '#5a4638', fontWeight: '600', fontSize: '0.88rem', cursor: 'pointer' }}
             >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={14} /> Book Appointment</span>
+              <span>Book Appointment</span>
               <ChevronRight size={16} />
             </button>
           </div>

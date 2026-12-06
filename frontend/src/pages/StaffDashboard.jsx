@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
   HeartPulse, Users, MessageSquare, Calendar, RefreshCw, LogOut, 
   Search, CheckCircle2, AlertCircle, Plus,
-  ShieldCheck, Sparkles, X, KeyRound, Menu
+  ShieldCheck, Layers, X, KeyRound, Menu
 } from 'lucide-react';
 import API, { performServerLogout } from '../services/api';
 import { clearAuthSession } from '../utils/authSession';
@@ -372,7 +372,7 @@ const StaffDashboard = () => {
 
   const staffTabs = [
     { id: 'treatments', label: 'Clinical Treatment Records', count: treatmentRecords.length, icon: HeartPulse },
-    { id: 'catalogue', label: 'Treatment Catalogue & Prices', count: 55, icon: Sparkles },
+    { id: 'catalogue', label: 'Treatment Catalogue & Prices', count: 55, icon: Layers },
     { id: 'queue', label: 'Client Appointments', count: appointments.length, icon: Calendar },
     { id: 'customers', label: 'Client Directory', count: customers.length, icon: Users },
     { id: 'enquiries', label: 'Client Enquiries', count: activeEnquiries.length, icon: MessageSquare }
@@ -739,8 +739,8 @@ const StaffDashboard = () => {
         <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #ebdcd0', padding: 'clamp(16px, 3vw, 30px)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '15px' }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#806657', fontSize: '0.78rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' }}>
-                <Sparkles size={14} /> Clinic Service Directory
+              <div style={{ color: '#806657', fontSize: '0.78rem', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' }}>
+                Clinic Service Directory
               </div>
               <h2 style={{ fontSize: '1.35rem', color: '#2c221e', margin: 0, fontWeight: '700' }}>
                 Master Treatment Catalogue & Pricing (55)

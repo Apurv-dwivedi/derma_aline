@@ -4,7 +4,7 @@ import {
   Calendar, Edit2, Trash2, X, Save, LogOut, 
   RefreshCw, MessageSquare, Mail, Phone, Search, Users, UserPlus, 
   Shield, Briefcase, KeyRound, Lock, Eye, EyeOff, 
-  CheckCircle2, AlertCircle, Sparkles, FileText,
+  CheckCircle2, AlertCircle, Layers, Plus, FileText,
   Menu, Camera, Upload
 } from 'lucide-react';
 import API, { performServerLogout } from '../services/api';
@@ -769,7 +769,7 @@ const AdminDashboard = () => {
 
   const adminTabs = [
     { id: 'clients', label: 'Client CRM', count: clients.length, icon: Users },
-    { id: 'treatments', label: 'Treatment Section', count: treatmentsList.length, icon: Sparkles },
+    { id: 'treatments', label: 'Treatment Section', count: treatmentsList.length, icon: Layers },
     { id: 'staff', label: 'Staff Management', count: staffMembers.length, icon: Briefcase },
     { id: 'messages', label: 'Inquiries', count: activeMessages.length, icon: MessageSquare },
     { id: 'reports', label: 'Operational Reports', icon: FileText },
@@ -959,7 +959,7 @@ const AdminDashboard = () => {
             <div style={{ backgroundColor: 'var(--bg-white)', padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-light)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Treatment Section</span>
-                <Sparkles size={18} color="#b45309" />
+                <Layers size={18} color="#b45309" />
               </div>
               <p style={{ fontSize: '1.75rem', fontWeight: '800', color: '#b45309', margin: '4px 0 2px' }}>
                 {treatmentsList.length}
@@ -1794,7 +1794,7 @@ const AdminDashboard = () => {
               className="btn-primary"
               style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 18px', fontWeight: '700', fontSize: '0.85rem' }}
             >
-              <Sparkles size={16} /> Add Treatment
+              <Plus size={16} /> Add Treatment
             </button>
           </div>
 

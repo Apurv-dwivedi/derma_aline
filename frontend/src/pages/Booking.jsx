@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Calendar as CalendarIcon, Clock, User, Phone, Mail, FileText, Sparkles } from 'lucide-react';
+import { Calendar as CalendarIcon } from 'lucide-react';
 import API from '../services/api';
 import { TREATMENTS_DATA } from '../data/treatmentsData';
 import { getTodayLocalDateString } from '../utils/authSession';
@@ -141,13 +141,8 @@ const Booking = () => {
     <div className="internal-page booking-page-bg">
       <div className="page-header booking-header-card">
         <h1>Book Your Consultation</h1>
-        <div className="booking-header-divider" aria-hidden="true">
-          <span className="booking-header-line" />
-          <Sparkles size={15} />
-          <span className="booking-header-line" />
-        </div>
-        <p>
-          Schedule a personalized skin assessment with our expert dermatologists.
+        <p style={{ marginTop: '8px' }}>
+          Schedule a personalized skin assessment with our dermatology team.
         </p>
       </div>
 
@@ -166,22 +161,22 @@ const Booking = () => {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '18px' }}>
             <div className="form-group">
-              <label className="form-label booking-field-label"><User size={15} color="#806657" /> Full Name</label>
+              <label className="form-label booking-field-label">Full Name</label>
               <input type="text" name="patientName" value={formData.patientName} onChange={handleInputChange} className="form-input booking-field-input" placeholder="Your full name" required />
             </div>
             <div className="form-group">
-              <label className="form-label booking-field-label"><Phone size={15} color="#806657" /> Phone Number</label>
+              <label className="form-label booking-field-label">Phone Number</label>
               <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} className="form-input booking-field-input" placeholder="+91 98765 43210" required />
             </div>
           </div>
 
           <div className="form-group" style={{ marginBottom: '18px' }}>
-            <label className="form-label booking-field-label"><Mail size={15} color="#806657" /> Email Address</label>
+            <label className="form-label booking-field-label">Email Address</label>
             <input type="email" name="email" value={formData.email} onChange={handleInputChange} className="form-input booking-field-input" placeholder="you@example.com" required />
           </div>
 
           <div className="form-group" style={{ marginBottom: '18px' }}>
-            <label className="form-label booking-field-label"><Sparkles size={15} color="#806657" /> Select Treatment</label>
+            <label className="form-label booking-field-label">Select Treatment</label>
             <select name="treatmentName" value={formData.treatmentName} onChange={handleInputChange} className="form-input booking-field-input" required>
               {treatments.length === 0 ? <option value="">Loading treatments...</option> : null}
               {treatments.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
@@ -190,11 +185,11 @@ const Booking = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '18px' }}>
             <div className="form-group">
-              <label className="form-label booking-field-label"><CalendarIcon size={15} color="#806657" /> Preferred Date</label>
+              <label className="form-label booking-field-label">Preferred Date</label>
               <input type="date" name="appointmentDate" value={formData.appointmentDate} onChange={handleInputChange} className="form-input booking-field-input" required min={getTodayLocalDateString()} />
             </div>
             <div className="form-group">
-              <label className="form-label booking-field-label"><Clock size={15} color="#806657" /> Preferred Time</label>
+              <label className="form-label booking-field-label">Preferred Time</label>
               <select name="appointmentTime" value={formData.appointmentTime} onChange={handleInputChange} className="form-input booking-field-input">
                 {timeSlots.map((time) => {
                   const isAvailable = slotAvailability ? slotAvailability[time] !== false : true;
@@ -209,7 +204,7 @@ const Booking = () => {
           </div>
 
           <div className="form-group" style={{ marginBottom: '18px' }}>
-            <label className="form-label booking-field-label"><FileText size={15} color="#806657" /> Optional Notes</label>
+            <label className="form-label booking-field-label">Optional Notes</label>
             <textarea name="notes" value={formData.notes} onChange={handleInputChange} className="form-input booking-field-input" rows="3" placeholder="Any specific skin concerns?"></textarea>
           </div>
 

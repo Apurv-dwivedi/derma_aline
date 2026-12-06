@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Lock, Mail, AlertCircle, Shield, CheckCircle2, KeyRound, ArrowLeft } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
 import API from '../services/api';
 import PasswordInput from '../components/PasswordInput';
 import '../styles/pages.css';
@@ -208,16 +208,14 @@ const Login = () => {
         
         <div style={{ textAlign: 'center', marginBottom: '25px' }}>
           <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '56px',
-            height: '56px',
-            backgroundColor: '#f5efe6',
-            borderRadius: '50%',
-            marginBottom: '12px'
+            fontSize: '0.76rem',
+            fontWeight: '600',
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            color: '#806657',
+            marginBottom: '8px'
           }}>
-            <Shield size={28} color="#7c6a5d" />
+            Derma Aline Staff &amp; Management
           </div>
           <h2 style={{ fontSize: '1.5rem', color: '#3a2d24', margin: '0 0 5px 0', fontWeight: '700' }}>
             {isOwnerRoute ? 'Owner Executive Suite' : isStaffRoute ? 'Staff Operations Portal' : 'Clinic Operations Login'}
@@ -271,8 +269,8 @@ const Login = () => {
         {!forgotMode ? (
         <form onSubmit={handleLogin}>
           <div className="form-group" style={{ marginBottom: '18px' }}>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
-              <Mail size={16} color="#7c6a5d" /> Staff / Admin Email
+            <label className="form-label" style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
+              Staff / Admin Email
             </label>
             <input 
               type="email" 
@@ -287,8 +285,8 @@ const Login = () => {
 
           <div className="form-group" style={{ marginBottom: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: 0, fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
-                <Lock size={16} color="#7c6a5d" /> Password
+              <label className="form-label" style={{ margin: 0, fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
+                Password
               </label>
               <button
                 type="button"
@@ -341,8 +339,8 @@ const Login = () => {
         ) : !otpSent ? (
         <form onSubmit={handleRequestInternalOtp}>
           <div className="form-group" style={{ marginBottom: '18px' }}>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
-              <Mail size={16} color="#7c6a5d" /> Staff / Admin Email
+            <label className="form-label" style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
+              Staff / Admin Email
             </label>
             <input
               type="email"
@@ -373,8 +371,8 @@ const Login = () => {
         ) : (
         <form onSubmit={handleResetInternalPassword}>
           <div className="form-group" style={{ marginBottom: '14px' }}>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
-              <KeyRound size={15} color="#7c6a5d" /> 6-Digit Email OTP
+            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
+              6-Digit Email OTP
             </label>
             <input
               type="text"
@@ -389,8 +387,8 @@ const Login = () => {
             />
           </div>
           <div className="form-group" style={{ marginBottom: '14px' }}>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
-              <Lock size={15} color="#7c6a5d" /> New Password (10+ characters)
+            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
+              New Password (10+ characters)
             </label>
             <PasswordInput
               className="form-input"
@@ -403,8 +401,8 @@ const Login = () => {
             />
           </div>
           <div className="form-group" style={{ marginBottom: '18px' }}>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
-              <Lock size={15} color="#7c6a5d" /> Confirm New Password
+            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
+              Confirm New Password
             </label>
             <PasswordInput
               className="form-input"

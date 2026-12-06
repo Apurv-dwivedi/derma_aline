@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
-  User, Sparkles, Calendar, Clock, FileText, MessageSquare, Bell, 
+  User, Layers, Calendar, Clock, FileText, MessageSquare, Bell, 
   ShieldCheck, LogOut, CheckCircle2, AlertCircle, Edit2, 
   Lock, RefreshCw, ChevronRight, HeartPulse, Info, Camera, Trash2,
   Search, Plus, ArrowRight, Menu, X
@@ -375,7 +375,7 @@ const ClientDashboard = () => {
   const unreadNotifsCount = notifications.filter((n) => !n.read).length;
 
   const clientTabs = [
-    { id: 'overview', label: 'Suite Overview', icon: Sparkles },
+    { id: 'overview', label: 'Suite Overview', icon: Layers },
     { id: 'appointments', label: 'My Appointments', count: appointments.length, icon: Calendar },
     { id: 'catalogue', label: 'Explore Treatments', count: 55, icon: HeartPulse },
     { id: 'treatments', label: 'Clinical Records', count: treatments.length, icon: FileText },

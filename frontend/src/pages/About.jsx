@@ -1,14 +1,12 @@
-import { Sparkles, Shield, Award } from 'lucide-react';
 import '../styles/pages.css';
 
 const About = () => {
   return (
     <div className="internal-page">
       <div className="page-header about-page-header" style={{ textAlign: 'center', marginBottom: '50px' }}>
-        <Sparkles size={36} color="#806657" style={{ marginBottom: '15px' }} />
         <h1>About Derma Aline Aesthetics</h1>
         <p style={{ color: '#5a4638', maxWidth: '640px', margin: '10px auto 0 auto' }}>
-          Where advanced medical dermatology meets luxurious comfort in the heart of Rajouri Garden, New Delhi.
+          Clinical dermatology and personalized skin care in Rajouri Garden, New Delhi.
         </p>
       </div>
 
@@ -35,28 +33,22 @@ const About = () => {
               Our Philosophy & Vision
             </h2>
             <p style={{ color: 'var(--text-main)', lineHeight: '1.8', marginBottom: '15px', fontSize: '1.05rem' }}>
-              Founded with a passion for flawless skin and natural beauty, <strong>Derma Aline Aesthetics</strong> is a premier skin clinic dedicated to delivering bespoke dermatological and aesthetic treatments. 
+              Founded with a focus on healthy skin and natural results, <strong>Derma Aline Aesthetics</strong> is a skin clinic in Rajouri Garden dedicated to dermatological and aesthetic treatments.
             </p>
             <p style={{ color: 'var(--text-light)', lineHeight: '1.8', fontSize: '1rem' }}>
-              Located in the vibrant Main Market of Rajouri Garden, New Delhi, our clinic combines state-of-the-art FDA-approved technologies with a serene, luxurious ambiance to ensure every patient receives personalized care of the highest international standards.
+              Located in the Main Market of Rajouri Garden, New Delhi, our clinic pairs FDA-approved technologies with personalized assessment so every patient receives attentive, evidence-based care.
             </p>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-            <div style={{ backgroundColor: 'var(--bg-white)', padding: '20px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)', display: 'flex', gap: '15px', alignItems: 'flex-start' }}>
-              <Shield size={24} color="var(--color-accent)" style={{ flexShrink: 0, marginTop: '3px' }} />
-              <div>
-                <h3 style={{ fontSize: '1.1rem', color: 'var(--color-primary)', marginBottom: '5px' }}>Medical Safety First</h3>
-                <p style={{ color: 'var(--text-light)', fontSize: '0.9rem' }}>Strict adherence to hygiene, sanitized environments, and expert-led supervision for all procedures.</p>
-              </div>
+            <div style={{ backgroundColor: 'var(--bg-white)', padding: '20px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'var(--color-primary)', marginBottom: '5px' }}>Medical Safety First</h3>
+              <p style={{ color: 'var(--text-light)', fontSize: '0.9rem', margin: 0 }}>Strict adherence to hygiene, sanitized environments, and expert-led supervision for all procedures.</p>
             </div>
 
-            <div style={{ backgroundColor: 'var(--bg-white)', padding: '20px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)', display: 'flex', gap: '15px', alignItems: 'flex-start' }}>
-              <Award size={24} color="var(--color-accent)" style={{ flexShrink: 0, marginTop: '3px' }} />
-              <div>
-                <h3 style={{ fontSize: '1.1rem', color: 'var(--color-primary)', marginBottom: '5px' }}>Bespoke Treatments</h3>
-                <p style={{ color: 'var(--text-light)', fontSize: '0.9rem' }}>Every skin type is unique; our customized treatment regimens target your specific skin goals effectively.</p>
-              </div>
+            <div style={{ backgroundColor: 'var(--bg-white)', padding: '20px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'var(--color-primary)', marginBottom: '5px' }}>Bespoke Treatments</h3>
+              <p style={{ color: 'var(--text-light)', fontSize: '0.9rem', margin: 0 }}>Every skin type is unique; our customized treatment regimens target your specific skin goals effectively.</p>
             </div>
           </div>
         </div>

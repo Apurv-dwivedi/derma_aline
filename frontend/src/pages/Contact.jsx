@@ -81,8 +81,7 @@ const Contact = () => {
       <div className="contact-layout-grid" style={{ display: 'flex', gap: '32px', flexWrap: 'wrap' }}>
         {/* Contact Form */}
         <div className="contact-form-card" style={{ flex: '1', minWidth: 'min(100%, 280px)', backgroundColor: 'var(--bg-white)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)', border: '1px solid var(--border-light)' }}>
-          <h2 style={{ fontSize: '1.4rem', color: 'var(--color-primary)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Calendar size={22} color="var(--color-accent)" /> 
+          <h2 style={{ fontSize: '1.4rem', color: 'var(--color-primary)', marginBottom: '20px' }}>
             {treatmentParam ? 'Appointment Request Form' : 'Send us a Message'}
           </h2>
 

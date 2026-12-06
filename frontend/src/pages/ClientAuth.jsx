@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, User, Phone, CheckCircle2, AlertCircle, ArrowLeft, Sparkles, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, User, Phone, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
 import API from '../services/api';
 import {
   supabase,
@@ -468,20 +468,14 @@ const ClientAuth = () => {
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
           <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: '#f7f2ed',
-            padding: '6px 14px',
-            borderRadius: '20px',
-            fontSize: '0.75rem',
+            fontSize: '0.78rem',
             fontWeight: '600',
-            letterSpacing: '0.08em',
+            letterSpacing: '0.06em',
             color: '#806657',
-            marginBottom: '14px',
+            marginBottom: '8px',
             textTransform: 'uppercase'
           }}>
-            <Sparkles size={14} /> Client Portal
+            Client Portal
           </div>
           <h1 style={{
             fontSize: '1.65rem',
@@ -856,8 +850,8 @@ const ClientAuth = () => {
                 </button>
               </div>
               <div style={{ textAlign: 'center', marginTop: '12px' }}>
-                <span style={{ fontSize: '0.75rem', color: '#8c7b70', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <ShieldCheck size={14} color="#806657" /> Secure 6-digit verification code sent directly to your email inbox
+                <span style={{ fontSize: '0.75rem', color: '#8c7b70' }}>
+                  Enter the 6-digit verification code sent to your email inbox
                 </span>
               </div>
             </div>
@@ -901,8 +895,8 @@ const ClientAuth = () => {
                   style={{ width: '100%', padding: '10px 14px 10px 38px', borderRadius: '8px', border: '1px solid #ebdcd0', outline: 'none', fontSize: '0.9rem' }}
                 />
               </div>
-              <span style={{ fontSize: '0.76rem', color: '#8c7b70', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <ShieldCheck size={14} color="#806657" /> A confidential 6-digit verification code will be sent to your inbox. No reset links required.
+              <span style={{ fontSize: '0.76rem', color: '#8c7b70', marginTop: '6px', display: 'block' }}>
+                A 6-digit verification code will be sent to your inbox.
               </span>
             </div>
 
