@@ -203,8 +203,8 @@ const ClientAuth = () => {
       setError('Passwords do not match.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
       return;
     }
     if (!termsAccepted) {
@@ -424,8 +424,8 @@ const ClientAuth = () => {
       setError('Please enter the 6-digit verification code sent to your email.');
       return;
     }
-    if (password.length < 6) {
-      setError('New password must be at least 6 characters long.');
+    if (password.length < 8) {
+      setError('New password must be at least 8 characters long.');
       return;
     }
     if (password !== confirmPassword) {

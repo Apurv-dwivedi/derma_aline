@@ -553,7 +553,9 @@ const AdminDashboard = () => {
     if (window.confirm("Are you sure you want to permanently delete ALL client CRM profiles? This action cannot be undone.")) {
       try {
         setClients([]);
-        await API.delete('/admin/clients');
+        await API.delete('/admin/clients', {
+          params: { confirm: 'DELETE_ALL_CLIENTS' }
+        });
         setRefreshToast('All client CRM records have been deleted.');
         fetchData();
         setTimeout(() => setRefreshToast(''), 3500);
@@ -590,8 +592,8 @@ const AdminDashboard = () => {
       setPasswordError('Please enter your current admin password first.');
       return;
     }
-    if (!passwordForm.newPassword || passwordForm.newPassword.length < 6) {
-      setPasswordError('New password must be at least 6 characters long.');
+    if (!passwordForm.newPassword || passwordForm.newPassword.length < 10) {
+      setPasswordError('New admin password must be at least 10 characters long.');
       return;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
@@ -633,8 +635,8 @@ const AdminDashboard = () => {
       setPasswordError('New passwords do not match.');
       return;
     }
-    if (passwordForm.newPassword.length < 6) {
-      setPasswordError('Password must be at least 6 characters long.');
+    if (passwordForm.newPassword.length < 10) {
+      setPasswordError('Admin password must be at least 10 characters long.');
       return;
     }
     if (!adminOtp || adminOtp.trim().length !== 6) {

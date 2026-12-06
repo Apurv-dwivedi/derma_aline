@@ -32,7 +32,7 @@ public class SecurityConfig {
     @Autowired
     private RateLimitingFilter rateLimitingFilter;
 
-    @Value("${app.cors.allowed-origins:https://derma-aline.vercel.app,http://localhost:3000,http://localhost:5173}")
+    @Value("${app.cors.allowed-origins:https://derma-aline.vercel.app}")
     private String allowedOriginsConfig;
 
     @Bean
@@ -48,13 +48,25 @@ public class SecurityConfig {
                     .includeSubDomains(true)
                     .maxAgeInSeconds(31536000)
                 )
+                .referrerPolicy(referrer -> referrer
+                    .policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
+                )
+                .permissionsPolicyHeader(permissions -> permissions
+                    .policy("geolocation=(), microphone=(), camera=()")
+                )
+                .cacheControl(cache -> {})
             )
             .authorizeHttpRequests(auth -> auth
                 // Allow browser preflight OPTIONS
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Require valid JWT authentication before attempting password change or logout
-                .requestMatchers("/api/auth/logout", "/api/auth/change-password").authenticated()
+                // Require valid JWT authentication before attempting password change, OTP request, or logout
+                .requestMatchers(
+                    "/api/auth/logout",
+                    "/api/auth/change-password",
+                    "/api/auth/password/request-otp",
+                    "/api/auth/admin-password/request-otp"
+                ).authenticated()
 
                 // Public Authentication, Registration & Verification
                 .requestMatchers("/api/auth/**").permitAll()

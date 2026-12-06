@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.0</version>
+        <version>3.4.13</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.dermaaline</groupId>
@@ -39,10 +39,14 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Flyway Versioned Schema Migrations (Spring Boot 3.2 managed 9.22.x includes PostgreSQL + H2 support) -->
+        <!-- Flyway Versioned Schema Migrations (Flyway 10 requires explicit PostgreSQL module) -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
         <dependency>

@@ -25,17 +25,26 @@ public class ContactController {
     }
 
     @PostMapping
-    public ResponseEntity<?> submitContactMessage(@RequestBody ContactMessage contactMessage) {
+    public ResponseEntity<?> submitContactMessage(@RequestBody Map<String, Object> payload) {
         try {
-            if (contactMessage == null) {
+            if (payload == null) {
                 return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Request body cannot be empty."));
             }
+            Object honeypotObj = payload.getOrDefault("website", payload.get("honeypot"));
+            if (honeypotObj != null && !honeypotObj.toString().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Unable to process automated submission."));
+            }
+
+            String rawName = payload.get("name") != null ? payload.get("name").toString() : null;
+            String rawEmail = payload.get("email") != null ? payload.get("email").toString() : null;
+            String rawPhone = payload.get("phone") != null ? payload.get("phone").toString() : null;
+            String rawMessage = payload.get("message") != null ? payload.get("message").toString() : null;
 
             // Input Sanitization & Validation to prevent Stored XSS and injection
-            String sanitizedName = SecuritySanitizer.sanitizeText(contactMessage.getName(), 100);
-            String sanitizedEmail = SecuritySanitizer.sanitizeEmail(contactMessage.getEmail());
-            String sanitizedPhone = SecuritySanitizer.sanitizePhone(contactMessage.getPhone());
-            String sanitizedMessage = SecuritySanitizer.sanitizeText(contactMessage.getMessage(), 2000);
+            String sanitizedName = SecuritySanitizer.sanitizeText(rawName, 100);
+            String sanitizedEmail = SecuritySanitizer.sanitizeEmail(rawEmail);
+            String sanitizedPhone = SecuritySanitizer.sanitizePhone(rawPhone);
+            String sanitizedMessage = SecuritySanitizer.sanitizeText(rawMessage, 2000);
 
             if (sanitizedName == null || sanitizedName.isEmpty()) {
                 return ResponseEntity.badRequest().body(Map.of("success", false, "message", "A valid name is required."));
@@ -50,13 +59,14 @@ public class ContactController {
                 return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Message content cannot be blank."));
             }
 
-            contactMessage.setName(sanitizedName);
-            contactMessage.setEmail(sanitizedEmail);
-            contactMessage.setPhone(sanitizedPhone);
-            contactMessage.setMessage(sanitizedMessage);
-            contactMessage.setStatus(com.dermaaline.backend.entity.ContactStatus.UNREAD);
+            ContactMessage cleanEntity = new ContactMessage();
+            cleanEntity.setName(sanitizedName);
+            cleanEntity.setEmail(sanitizedEmail);
+            cleanEntity.setPhone(sanitizedPhone);
+            cleanEntity.setMessage(sanitizedMessage);
+            cleanEntity.setStatus(com.dermaaline.backend.entity.ContactStatus.UNREAD);
 
-            contactRepository.save(contactMessage);
+            contactRepository.save(cleanEntity);
             return ResponseEntity.ok(Map.of("success", true, "message", "Message received successfully!"));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Failed to submit message."));

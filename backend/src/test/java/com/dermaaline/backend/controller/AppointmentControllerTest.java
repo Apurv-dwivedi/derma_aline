@@ -158,4 +158,23 @@ public class AppointmentControllerTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.success").value(false));
     }
+
+    @Test
+    void testCreateAppointmentRejectsFilledBotHoneypot() throws Exception {
+        mockMvc.perform(post("/api/appointments")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                        "patientName", "Bot",
+                        "email", "bot@example.com",
+                        "phone", "9876543210",
+                        "treatmentName", "HydraFacial",
+                        "appointmentDate", "2027-01-15",
+                        "appointmentTime", "10:00 AM",
+                        "website", "https://spam.example.com"
+                ))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+
+        verify(appointmentBookingService, never()).createBooking(any(), any(), any(), any(), any(), any(), any(), anyBoolean());
+    }
 }

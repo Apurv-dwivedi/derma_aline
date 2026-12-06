@@ -119,8 +119,8 @@ public class StaffManagementController {
             staffUser.setPhone(phone != null && !phone.isEmpty() ? phone : staffUser.getPhone());
             staffUser.setRole(User.Role.STAFF);
             staffUser.setStatus(User.AccountStatus.PENDING_VERIFICATION);
-            // Random unexposed placeholder hash; account cannot sign in until staff sets their own password via activation token
-            staffUser.setPassword(passwordEncoder.encode(UUID.randomUUID() + "-" + UUID.randomUUID()));
+            // Random unexposed placeholder hash (<72 bytes for BCrypt); account cannot sign in until staff sets their own password via activation token
+            staffUser.setPassword(passwordEncoder.encode(UUID.randomUUID().toString() + UUID.randomUUID().toString().substring(0, 16)));
             staffUser.incrementTokenVersion();
             userRepository.save(staffUser);
 
@@ -251,8 +251,8 @@ public class StaffManagementController {
     @Transactional
     public ResponseEntity<?> updateStaffPassword(@PathVariable Long id, @RequestBody Map<String, String> payload) {
         String newPassword = payload != null ? payload.get("newPassword") : null;
-        if (newPassword == null || newPassword.trim().length() < 6 || newPassword.trim().length() > 128) {
-            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "New password must be between 6 and 128 characters long."));
+        if (newPassword == null || newPassword.trim().length() < 10 || newPassword.trim().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Staff password must be between 10 and 72 characters long."));
         }
         return userRepository.findById(id).map(user -> {
             if (user.getRole() != User.Role.STAFF) {
@@ -284,6 +284,13 @@ public class StaffManagementController {
     @Transactional
     public ResponseEntity<?> resendInvitation(@PathVariable Long id) {
         return staffInvitationRepository.findById(id).map(invitation -> {
+            if (invitation.getStatus() == StaffInvitation.InvitationStatus.ACTIVE
+                    || invitation.getStatus() == StaffInvitation.InvitationStatus.REVOKED) {
+                return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Cannot resend an invitation that is already " + invitation.getStatus().name().toLowerCase() + "."
+                ));
+            }
             String token = UUID.randomUUID().toString();
             invitation.setToken(token);
             invitation.setStatus(StaffInvitation.InvitationStatus.INVITED);

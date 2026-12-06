@@ -13,7 +13,8 @@ const Contact = () => {
     name: '', 
     email: '', 
     phone: '', 
-    message: treatmentParam ? `I would like to book an appointment for ${treatmentParam}.` : '' 
+    message: treatmentParam ? `I would like to book an appointment for ${treatmentParam}.` : '',
+    website: ''
   });
   const [status, setStatus] = useState({ type: '', message: '' });
   const [loading, setLoading] = useState(false);
@@ -53,7 +54,7 @@ const Contact = () => {
           ? `Thank you! Your appointment request for ${treatmentParam} has been sent. Our clinical desk will contact you to confirm your slot.` 
           : 'Thank you! Your message has been sent securely. We will respond soon.' 
       });
-      setFormData({ name: '', email: '', phone: '', message: '' });
+      setFormData({ name: '', email: '', phone: '', message: '', website: '' });
     } catch (error) {
       console.error("Contact submission failed:", error);
       setStatus({ type: 'error', message: 'Failed to send message. Please check your connection or try calling us directly.' });
@@ -116,6 +117,10 @@ const Contact = () => {
           )}
 
           <form onSubmit={handleSubmit}>
+            <div style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }} aria-hidden="true">
+              <label htmlFor="contact-website">Website</label>
+              <input id="contact-website" type="text" name="website" value={formData.website} onChange={handleInputChange} tabIndex={-1} autoComplete="off" />
+            </div>
             <div className="form-group" style={{ marginBottom: '20px' }}>
               <label className="form-label" style={{ fontWeight: '600', marginBottom: '8px', display: 'block' }}>Full Name</label>
               <input type="text" name="name" value={formData.name} onChange={handleInputChange} className="form-input" required placeholder="John Doe" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-light)' }} />

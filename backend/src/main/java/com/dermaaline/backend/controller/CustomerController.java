@@ -154,7 +154,13 @@ public class CustomerController {
      */
     @DeleteMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
-    public ResponseEntity<?> deleteAllCustomers() {
+    public ResponseEntity<?> deleteAllCustomers(@RequestParam(value = "confirm", required = false) String confirm) {
+        if (!"DELETE_ALL_CLIENTS".equals(confirm)) {
+            return ResponseEntity.badRequest().body(Map.of(
+                "success", false,
+                "message", "Explicit confirmation token is required to delete all client profiles."
+            ));
+        }
         customerRepository.deleteAll();
         if (auditLogService != null) {
             auditLogService.record("CUSTOMER_ALL_DELETED", getActorEmail(), "ADMIN", "CUSTOMER", "ALL", "Purged all CRM customer profiles");

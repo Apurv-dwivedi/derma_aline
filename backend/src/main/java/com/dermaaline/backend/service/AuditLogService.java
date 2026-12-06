@@ -2,6 +2,7 @@ package com.dermaaline.backend.service;
 
 import com.dermaaline.backend.entity.AuditLog;
 import com.dermaaline.backend.repository.AuditLogRepository;
+import com.dermaaline.backend.security.SecuritySanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +35,8 @@ public class AuditLogService {
             log.setTimestamp(LocalDateTime.now());
 
             auditLogRepository.save(log);
-            logger.info("AUDIT: [{}] by [{} ({})] on [{} ID: {}] - {}", action, performedBy, role, targetEntity, targetId, details);
+            logger.info("AUDIT: [{}] by [{} ({})] on [{} ID: {}] - {}",
+                    action, SecuritySanitizer.maskEmail(log.getPerformedBy()), role, targetEntity, targetId, details);
         } catch (Exception e) {
             logger.error("Failed to persist audit log entry: {}", e.getMessage());
         }

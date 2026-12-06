@@ -2,6 +2,7 @@ package com.dermaaline.backend.config;
 
 import com.dermaaline.backend.entity.User;
 import com.dermaaline.backend.repository.UserRepository;
+import com.dermaaline.backend.security.SecuritySanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,7 +47,7 @@ public class AdminBootstrap {
                         admin.setRole(User.Role.SUPER_ADMIN);
                         admin.setStatus(User.AccountStatus.ACTIVE);
                         userRepository.save(admin);
-                        logger.info("Admin user successfully initialized from environment variables: {}", cleanEmail);
+                        logger.info("Admin user successfully initialized from environment variables: {}", SecuritySanitizer.maskEmail(cleanEmail));
                     } else {
                         boolean modified = false;
                         if (!passwordEncoder.matches(adminPassword.trim(), admin.getPassword())) {
@@ -59,7 +60,7 @@ public class AdminBootstrap {
                         }
                         if (modified) {
                             userRepository.save(admin);
-                            logger.info("Admin credentials and status verified from environment variables: {}", cleanEmail);
+                            logger.info("Admin credentials and status verified from environment variables: {}", SecuritySanitizer.maskEmail(cleanEmail));
                         }
                     }
                 } catch (Throwable t) {
@@ -85,7 +86,7 @@ public class AdminBootstrap {
                         staff.setRole(User.Role.STAFF);
                         staff.setStatus(User.AccountStatus.ACTIVE);
                         userRepository.save(staff);
-                        logger.info("Staff user successfully initialized from configuration: {}", cleanStaffEmail);
+                        logger.info("Staff user successfully initialized from configuration: {}", SecuritySanitizer.maskEmail(cleanStaffEmail));
                     } else {
                         boolean modified = false;
                         if (!passwordEncoder.matches(staffPassword.trim(), staff.getPassword())) {
@@ -102,7 +103,7 @@ public class AdminBootstrap {
                         }
                         if (modified) {
                             userRepository.save(staff);
-                            logger.info("Staff credentials and active status verified: {}", cleanStaffEmail);
+                            logger.info("Staff credentials and active status verified: {}", SecuritySanitizer.maskEmail(cleanStaffEmail));
                         }
                     }
                 } catch (Throwable t) {

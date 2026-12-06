@@ -1,5 +1,6 @@
 package com.dermaaline.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -17,6 +18,7 @@ public class StaffInvitation {
     private String fullName;
     private String phone;
     private String designation;
+    @JsonIgnore
     private String token;
 
     @Enumerated(EnumType.STRING)

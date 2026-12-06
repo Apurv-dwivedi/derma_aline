@@ -18,6 +18,7 @@ public class JwtTokenProvider {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtTokenProvider.class);
     private static final String TOKEN_VERSION_CLAIM = "tv";
+    private static final String EXPECTED_ISSUER = "derma-aline-api";
 
     @Value("${app.jwt.secret:}")
     private String jwtSecret;
@@ -57,6 +58,7 @@ public class JwtTokenProvider {
         Date expireDate = new Date(currentDate.getTime() + jwtExpirationDate);
 
         return Jwts.builder()
+                .setIssuer(EXPECTED_ISSUER)
                 .setSubject(username)
                 .claim(TOKEN_VERSION_CLAIM, tokenVersion)
                 .setIssuedAt(currentDate)
@@ -65,19 +67,26 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    private JwtParser jwtParser() {
+        return Jwts.parserBuilder()
+                .setSigningKey(key())
+                .requireIssuer(EXPECTED_ISSUER)
+                .build();
+    }
+
     public String getUsername(String token) {
-        return Jwts.parserBuilder().setSigningKey(key()).build().parseClaimsJws(token).getBody().getSubject();
+        return jwtParser().parseClaimsJws(token).getBody().getSubject();
     }
 
     public long getTokenVersion(String token) {
-        Claims claims = Jwts.parserBuilder().setSigningKey(key()).build().parseClaimsJws(token).getBody();
+        Claims claims = jwtParser().parseClaimsJws(token).getBody();
         Number tv = claims.get(TOKEN_VERSION_CLAIM, Number.class);
         return tv != null ? tv.longValue() : 0L;
     }
 
     public boolean validateToken(String token) {
         try {
-            Jwts.parserBuilder().setSigningKey(key()).build().parseClaimsJws(token);
+            jwtParser().parseClaimsJws(token);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             return false;

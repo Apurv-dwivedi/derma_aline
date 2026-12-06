@@ -73,15 +73,17 @@ public class TreatmentController {
             duration = 45;
         }
         try {
-            treatment.setName(name);
-            treatment.setCategory(category != null && !category.isEmpty() ? category : "Clinical Treatment");
-            treatment.setDescription(description);
-            treatment.setPrice(price);
-            treatment.setDurationMinutes(duration);
+            Treatment cleanTreatment = new Treatment();
+            cleanTreatment.setName(name);
+            cleanTreatment.setCategory(category != null && !category.isEmpty() ? category : "Clinical Treatment");
+            cleanTreatment.setDescription(description);
+            cleanTreatment.setPrice(price);
+            cleanTreatment.setDurationMinutes(duration);
+            cleanTreatment.setActive(true);
             if (imageUrl != null) {
-                treatment.setImageUrl(imageUrl);
+                cleanTreatment.setImageUrl(imageUrl);
             }
-            Treatment saved = treatmentRepository.save(treatment);
+            Treatment saved = treatmentRepository.save(cleanTreatment);
             if (auditLogService != null) {
                 auditLogService.record("TREATMENT_CREATED", getActorEmail(), "ADMIN", "TREATMENT", saved.getId().toString(), "Created treatment section entry: " + saved.getName());
             }

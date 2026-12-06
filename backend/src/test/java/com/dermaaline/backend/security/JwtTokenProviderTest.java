@@ -49,4 +49,29 @@ public class JwtTokenProviderTest {
         assertEquals(0L, jwtTokenProvider.getTokenVersion(defaultToken));
         assertEquals(4L, jwtTokenProvider.getTokenVersion(bumpedToken));
     }
+
+    @Test
+    public void testWrongIssuerAndExpiredTokenRejected() {
+        String wrongIssuerToken = io.jsonwebtoken.Jwts.builder()
+                .setIssuer("wrong-issuer")
+                .setSubject("admin@test.com")
+                .setIssuedAt(new java.util.Date())
+                .setExpiration(new java.util.Date(System.currentTimeMillis() + 60_000L))
+                .signWith(io.jsonwebtoken.security.Keys.hmacShaKeyFor(
+                        "SyntheticUnitTestSigningKeyForJUnitValidation1234567890".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                        io.jsonwebtoken.SignatureAlgorithm.HS256)
+                .compact();
+        assertFalse(jwtTokenProvider.validateToken(wrongIssuerToken));
+
+        String expiredToken = io.jsonwebtoken.Jwts.builder()
+                .setIssuer("derma-aline-api")
+                .setSubject("admin@test.com")
+                .setIssuedAt(new java.util.Date(System.currentTimeMillis() - 120_000L))
+                .setExpiration(new java.util.Date(System.currentTimeMillis() - 60_000L))
+                .signWith(io.jsonwebtoken.security.Keys.hmacShaKeyFor(
+                        "SyntheticUnitTestSigningKeyForJUnitValidation1234567890".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                        io.jsonwebtoken.SignatureAlgorithm.HS256)
+                .compact();
+        assertFalse(jwtTokenProvider.validateToken(expiredToken));
+    }
 }

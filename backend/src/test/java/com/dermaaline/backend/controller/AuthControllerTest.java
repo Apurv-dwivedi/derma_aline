@@ -678,7 +678,9 @@ public class AuthControllerTest {
         String es256Token = Jwts.builder()
                 .setHeaderParam("kid", "test-es256-kid")
                 .setSubject("sub-es256")
+                .setIssuer("https://mockproject.supabase.co/auth/v1")
                 .claim("email", "googlesso@gmail.com")
+                .claim("email_verified", true)
                 .setAudience("authenticated")
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + 300_000L))
@@ -708,5 +710,96 @@ public class AuthControllerTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.token").value("es256-clinic-jwt"))
                 .andExpect(jsonPath("$.email").value("googlesso@gmail.com"));
+    }
+
+    @Test
+    void testSyncSupabaseUserRejectsMissingAudienceAndWrongIssuer() throws Exception {
+        ReflectionTestUtils.setField(authController, "supabaseUrl", "https://mockproject.supabase.co");
+
+        String missingAudToken = Jwts.builder()
+                .setSubject("sub-no-aud")
+                .setIssuer("https://mockproject.supabase.co/auth/v1")
+                .claim("email", "client@example.com")
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 300_000L))
+                .signWith(Keys.hmacShaKeyFor(TEST_SUPABASE_JWT_SECRET.getBytes(StandardCharsets.UTF_8)), SignatureAlgorithm.HS256)
+                .compact();
+
+        mockMvc.perform(post("/api/auth/sync-supabase-user")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("accessToken", missingAudToken))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false));
+
+        String wrongIssToken = Jwts.builder()
+                .setSubject("sub-wrong-iss")
+                .setIssuer("https://evil.supabase.co/auth/v1")
+                .claim("email", "client@example.com")
+                .setAudience("authenticated")
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 300_000L))
+                .signWith(Keys.hmacShaKeyFor(TEST_SUPABASE_JWT_SECRET.getBytes(StandardCharsets.UTF_8)), SignatureAlgorithm.HS256)
+                .compact();
+
+        mockMvc.perform(post("/api/auth/sync-supabase-user")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("accessToken", wrongIssToken))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void testRequestPasswordChangeOtpRequiresMatchingAuthenticatedUser() throws Exception {
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        mockMvc.perform(post("/api/auth/admin-password/request-otp")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("email", "admin@dermaaline.com"))))
+                .andExpect(status().isUnauthorized());
+
+        Authentication otherUser = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                "other@dermaaline.com", null, java.util.Collections.emptyList());
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(otherUser);
+        try {
+            mockMvc.perform(post("/api/auth/admin-password/request-otp")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(Map.of("email", "admin@dermaaline.com"))))
+                    .andExpect(status().isForbidden());
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
+        verify(otpService, never()).generateAndSendPasswordChangeOtp(anyString(), anyString());
+    }
+
+    @Test
+    void testLoginLocksAccountAfterRepeatedFailedAttempts() throws Exception {
+        com.dermaaline.backend.service.RateLimitService rateLimitService = new com.dermaaline.backend.service.RateLimitService();
+        ReflectionTestUtils.setField(authController, "rateLimitService", rateLimitService);
+
+        User staffUser = new User();
+        staffUser.setId(88L);
+        staffUser.setEmail("locked.staff@dermaaline.com");
+        staffUser.setPassword("encodedHash");
+        staffUser.setRole(User.Role.STAFF);
+        staffUser.setStatus(User.AccountStatus.ACTIVE);
+
+        when(userRepository.findByEmail("locked.staff@dermaaline.com")).thenReturn(Optional.of(staffUser));
+        when(passwordEncoder.matches("WrongPass123", "encodedHash")).thenReturn(false);
+
+        String body = objectMapper.writeValueAsString(Map.of(
+                "email", "locked.staff@dermaaline.com",
+                "password", "WrongPass123"));
+
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(post("/api/auth/internal-login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mockMvc.perform(post("/api/auth/internal-login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.success").value(false));
     }
 }

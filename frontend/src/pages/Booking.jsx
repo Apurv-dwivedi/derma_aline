@@ -20,7 +20,8 @@ const Booking = () => {
     appointmentDate: '',
     appointmentTime: '10:00 AM',
     notes: '',
-    consent: false // Data protection consent requirement
+    consent: false, // Data protection consent requirement
+    website: '' // Bot honeypot field
   });
 
   const [slotAvailability, setSlotAvailability] = useState(null);
@@ -120,7 +121,8 @@ const Booking = () => {
         treatmentName: formData.treatmentName,
         appointmentDate: formData.appointmentDate,
         appointmentTime: formData.appointmentTime,
-        notes: formData.notes
+        notes: formData.notes,
+        website: formData.website
       };
       const res = await API.post('/appointments', payload);
       
@@ -158,6 +160,10 @@ const Booking = () => {
         )}
 
         <form onSubmit={handleSubmit}>
+          <div style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }} aria-hidden="true">
+            <label htmlFor="booking-website">Website</label>
+            <input id="booking-website" type="text" name="website" value={formData.website} onChange={handleInputChange} tabIndex={-1} autoComplete="off" />
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '18px' }}>
             <div className="form-group">
               <label className="form-label booking-field-label"><User size={15} color="#806657" /> Full Name</label>

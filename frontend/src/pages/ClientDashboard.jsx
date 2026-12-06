@@ -328,8 +328,8 @@ const ClientDashboard = () => {
       setError('New passwords do not match.');
       return;
     }
-    if (newPassword.length < 6) {
-      setError('New password must be at least 6 characters.');
+    if (newPassword.length < 8) {
+      setError('New password must be at least 8 characters.');
       return;
     }
 

@@ -23,8 +23,8 @@ const ProtectedRoute = ({ children, requireAdmin = false, requireStaff = false, 
     return <Navigate to="/" replace />;
   }
 
-  // Customer route protection (Admin/SuperAdmin also allowed for assistance)
-  if (requireCustomer && role !== 'CUSTOMER' && role !== 'PATIENT' && role !== 'ADMIN' && role !== 'SUPER_ADMIN') {
+  // Customer route protection
+  if (requireCustomer && role !== 'CUSTOMER' && role !== 'PATIENT') {
     return <Navigate to="/client/login" replace />;
   }
 

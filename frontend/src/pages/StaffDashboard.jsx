@@ -226,8 +226,8 @@ const StaffDashboard = () => {
       setStaffPasswordError('New passwords do not match.');
       return;
     }
-    if (staffPasswordForm.newPassword.length < 6) {
-      setStaffPasswordError('New password must be at least 6 characters long.');
+    if (staffPasswordForm.newPassword.length < 10) {
+      setStaffPasswordError('New staff password must be at least 10 characters long.');
       return;
     }
     if (!staffPasswordForm.otp || staffPasswordForm.otp.trim().length !== 6) {

@@ -82,6 +82,9 @@ public class AuthController {
     @Autowired
     private com.dermaaline.backend.service.AuditLogService auditLogService;
 
+    @Autowired(required = false)
+    private com.dermaaline.backend.service.RateLimitService rateLimitService;
+
     @Value("${app.frontend.url:https://derma-aline.vercel.app}")
     private String frontendUrl;
 
@@ -107,8 +110,8 @@ public class AuthController {
         if (request == null || request.getEmail() == null || request.getEmail().trim().isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Email is required."));
         }
-        if (request.getPassword() == null || request.getPassword().trim().length() < 6 || request.getPassword().trim().length() > 128) {
-            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Password must be between 6 and 128 characters long."));
+        if (request.getPassword() == null || request.getPassword().trim().length() < 8 || request.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Password must be between 8 and 72 characters long."));
         }
 
         String email = SecuritySanitizer.sanitizeEmail(request.getEmail());
@@ -275,16 +278,14 @@ public class AuthController {
         }
 
         Optional<User> userOpt = userRepository.findByEmail(cleanEmail);
+        String uniformMessage = "If an unverified registration exists for this email, a fresh 6-digit verification code has been dispatched.";
         if (userOpt.isEmpty()) {
-            return ResponseEntity.status(404).body(Map.of("success", false, "message", "Account not found."));
+            return ResponseEntity.ok(Map.of("success", true, "emailSent", true, "message", uniformMessage));
         }
 
         User user = userOpt.get();
-        if (user.getStatus() == User.AccountStatus.DISABLED) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("success", false, "message", "Your account has been deactivated. Please contact clinic management."));
-        }
-        if (user.getStatus() == User.AccountStatus.ACTIVE) {
-            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Account is already verified. Please sign in."));
+        if (user.getStatus() == User.AccountStatus.DISABLED || user.getStatus() == User.AccountStatus.ACTIVE) {
+            return ResponseEntity.ok(Map.of("success", true, "emailSent", true, "message", uniformMessage));
         }
 
         try {
@@ -433,19 +434,21 @@ public class AuthController {
     private String verifySupabaseTokenAndExtractEmail(String accessToken, boolean hasUrlConfig, boolean hasApiConfig, boolean hasJwtConfig) {
         if (hasJwtConfig) {
             String trimmedSecret = supabaseJwtSecret.trim();
-            String email = parseSupabaseJwtEmail(accessToken, Keys.hmacShaKeyFor(trimmedSecret.getBytes(StandardCharsets.UTF_8)));
-            if (email != null) {
-                return email;
-            }
+            try {
+                String email = parseSupabaseJwtEmail(accessToken, Keys.hmacShaKeyFor(trimmedSecret.getBytes(StandardCharsets.UTF_8)));
+                if (email != null) {
+                    return email;
+                }
+            } catch (Exception ignored) {}
             try {
                 byte[] decoded = Base64.getDecoder().decode(trimmedSecret);
                 if (decoded.length >= 32) {
-                    email = parseSupabaseJwtEmail(accessToken, Keys.hmacShaKeyFor(decoded));
+                    String email = parseSupabaseJwtEmail(accessToken, Keys.hmacShaKeyFor(decoded));
                     if (email != null) {
                         return email;
                     }
                 }
-            } catch (IllegalArgumentException ignored) {}
+            } catch (Exception ignored) {}
         }
 
         if (hasUrlConfig) {
@@ -471,6 +474,15 @@ public class AuthController {
                 HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() == 200) {
                     JsonNode root = objectMapper.readTree(response.body());
+                    if (!root.path("user_metadata").path("email_verified").asBoolean(true)) {
+                        return null;
+                    }
+                    String emailConfirmedAt = root.path("email_confirmed_at").asText("");
+                    String confirmedAt = root.path("confirmed_at").asText("");
+                    String provider = root.path("app_metadata").path("provider").asText("");
+                    if ("email".equalsIgnoreCase(provider) && emailConfirmedAt.isEmpty() && confirmedAt.isEmpty()) {
+                        return null;
+                    }
                     String verifiedEmail = root.path("email").asText("");
                     if (verifiedEmail.isEmpty()) {
                         verifiedEmail = root.path("user_metadata").path("email").asText("");
@@ -603,22 +615,36 @@ public class AuthController {
 
     private String extractValidatedSupabaseEmail(Claims claims) {
         Object audObj = claims.get("aud");
+        boolean audValid = false;
         if (audObj instanceof String audStr) {
-            if (!"authenticated".equalsIgnoreCase(audStr)) {
+            audValid = "authenticated".equalsIgnoreCase(audStr);
+        } else if (audObj instanceof Collection<?> audList) {
+            audValid = audList.stream().anyMatch(v -> v != null && "authenticated".equalsIgnoreCase(v.toString()));
+        }
+        if (!audValid) {
+            return null;
+        }
+        if (supabaseUrl != null && !supabaseUrl.isBlank()) {
+            String expectedIssuer = supabaseUrl.trim().replaceAll("/+$", "") + "/auth/v1";
+            String iss = claims.getIssuer();
+            if (iss == null || !expectedIssuer.equalsIgnoreCase(iss.trim().replaceAll("/+$", ""))) {
                 return null;
             }
-        } else if (audObj instanceof Collection<?> audList) {
-            boolean matches = audList.stream().anyMatch(v -> v != null && "authenticated".equalsIgnoreCase(v.toString()));
-            if (!matches) {
+        }
+        Object emailVerifiedClaim = claims.get("email_verified");
+        if (Boolean.FALSE.equals(emailVerifiedClaim) || (emailVerifiedClaim instanceof String s && "false".equalsIgnoreCase(s.trim()))) {
+            return null;
+        }
+        Object metaObj = claims.get("user_metadata");
+        if (metaObj instanceof Map<?, ?> metaMap) {
+            Object metaVerified = metaMap.get("email_verified");
+            if (Boolean.FALSE.equals(metaVerified) || (metaVerified instanceof String s && "false".equalsIgnoreCase(s.trim()))) {
                 return null;
             }
         }
         String rawEmail = claims.get("email", String.class);
-        if (rawEmail == null) {
-            Object metaObj = claims.get("user_metadata");
-            if (metaObj instanceof Map<?, ?> metaMap && metaMap.get("email") != null) {
-                rawEmail = metaMap.get("email").toString();
-            }
+        if (rawEmail == null && metaObj instanceof Map<?, ?> metaMap && metaMap.get("email") != null) {
+            rawEmail = metaMap.get("email").toString();
         }
         return SecuritySanitizer.sanitizeEmail(rawEmail);
     }
@@ -650,6 +676,12 @@ public class AuthController {
         }
 
         String cleanEmail = email.trim().toLowerCase();
+        if (rateLimitService != null && rateLimitService.isLoginLocked(cleanEmail)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
+                "success", false,
+                "message", "Too many failed sign-in attempts for this account. Please try again in 15 minutes."
+            ));
+        }
         Optional<User> userOpt = userRepository.findByEmail(cleanEmail);
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(401).body(Map.of("success", false, "message", "Invalid email or password."));
@@ -657,8 +689,14 @@ public class AuthController {
 
         User user = userOpt.get();
         if (!passwordEncoder.matches(password, user.getPassword())) {
+            if (rateLimitService != null) {
+                rateLimitService.recordLoginFailure(cleanEmail);
+            }
             auditLogService.record("LOGIN_FAILED", cleanEmail, user.getRole().name(), "USER", user.getId() != null ? user.getId().toString() : "N/A", "Failed authentication: invalid password attempt");
             return ResponseEntity.status(401).body(Map.of("success", false, "message", "Invalid email or password."));
+        }
+        if (rateLimitService != null) {
+            rateLimitService.clearLoginFailures(cleanEmail);
         }
 
         // Invited staff accounts cannot sign in before completing single-use invitation activation
@@ -764,8 +802,8 @@ public class AuthController {
         if (token == null || token.trim().isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Invitation token is required."));
         }
-        if (password == null || password.trim().length() < 6 || password.trim().length() > 128) {
-            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Password must be between 6 and 128 characters long."));
+        if (password == null || password.trim().length() < 10 || password.trim().getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Staff password must be between 10 and 72 characters long."));
         }
 
         Optional<StaffInvitation> inviteOpt = staffInvitationRepository.findByToken(token.trim());
@@ -928,8 +966,8 @@ public class AuthController {
             ));
         }
 
-        if (newPassword == null || newPassword.trim().length() < 6 || newPassword.trim().length() > 128) {
-            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Password must be between 6 and 128 characters long."));
+        if (newPassword == null || newPassword.trim().length() < 8 || newPassword.trim().getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Password must be between 8 and 72 characters long."));
         }
 
         String cleanEmail = SecuritySanitizer.sanitizeEmail(email);
@@ -984,11 +1022,26 @@ public class AuthController {
      * Dispatch OTP for Admin and Staff Password Change
      */
     @PostMapping({"/password/request-otp", "/admin-password/request-otp"})
-    public ResponseEntity<?> requestPasswordChangeOtp(@RequestBody Map<String, String> payload) {
-        String email = payload != null ? payload.get("email") : null;
-        String cleanEmail = SecuritySanitizer.sanitizeEmail(email);
+    public ResponseEntity<?> requestPasswordChangeOtp(@RequestBody(required = false) Map<String, String> payload) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equalsIgnoreCase(auth.getName())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                "success", false,
+                "message", "Authentication required to request a password verification OTP."
+            ));
+        }
+
+        String actorEmail = SecuritySanitizer.sanitizeEmail(auth.getName());
+        String requestedEmail = payload != null ? SecuritySanitizer.sanitizeEmail(payload.get("email")) : null;
+        String cleanEmail = requestedEmail != null ? requestedEmail : actorEmail;
         if (cleanEmail == null) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Valid email address is required."));
+        }
+        if (actorEmail == null || !actorEmail.equalsIgnoreCase(cleanEmail)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "success", false,
+                "message", "You can only request a password change OTP for your own authenticated account."
+            ));
         }
 
         Optional<User> userOpt = userRepository.findByEmail(cleanEmail);
@@ -1066,10 +1119,6 @@ public class AuthController {
             ));
         }
 
-        if (newPassword.trim().length() < 6 || newPassword.trim().length() > 128) {
-            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "New password must be between 6 and 128 characters."));
-        }
-
         Optional<User> userOpt = userRepository.findByEmail(cleanEmail);
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(404).body(Map.of("success", false, "message", "User not found."));
@@ -1077,10 +1126,15 @@ public class AuthController {
 
         User user = userOpt.get();
 
-        // For ADMIN, SUPER_ADMIN, and STAFF accounts: OTP verification is strictly mandatory
+        // For ADMIN, SUPER_ADMIN, and STAFF accounts: require >= 10 characters and mandatory OTP verification
         boolean requiresOtp = (user.getRole() == User.Role.SUPER_ADMIN || 
                                user.getRole() == User.Role.ADMIN || 
                                user.getRole() == User.Role.STAFF);
+
+        int minLen = requiresOtp ? 10 : 8;
+        if (newPassword.trim().length() < minLen || newPassword.trim().getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "New password must be between " + minLen + " and 72 characters."));
+        }
 
         if (requiresOtp) {
             String roleTitle = (user.getRole() == User.Role.STAFF) ? "Staff" : "Admin";

@@ -118,24 +118,26 @@ public class StaffPortalController {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "A client record with this email already exists."));
         }
 
+        Customer cleanCustomer = new Customer();
+        cleanCustomer.setFullName(cleanName);
+        cleanCustomer.setEmail(cleanEmail);
+
         if (customer.getPhone() != null && !customer.getPhone().trim().isEmpty()) {
             String cleanPhone = SecuritySanitizer.sanitizePhone(customer.getPhone());
             if (cleanPhone == null) {
                 return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Invalid phone number format."));
             }
-            customer.setPhone(cleanPhone);
+            cleanCustomer.setPhone(cleanPhone);
         }
         if (customer.getNotes() != null) {
-            customer.setNotes(SecuritySanitizer.sanitizeText(customer.getNotes(), 2000));
+            cleanCustomer.setNotes(SecuritySanitizer.sanitizeText(customer.getNotes(), 2000));
         }
         if (customer.getProfilePicture() != null) {
             String safeImg = SecuritySanitizer.sanitizeImageUrl(customer.getProfilePicture(), 500_000);
-            customer.setProfilePicture(safeImg != null && !safeImg.isEmpty() ? safeImg : null);
+            cleanCustomer.setProfilePicture(safeImg != null && !safeImg.isEmpty() ? safeImg : null);
         }
 
-        customer.setFullName(cleanName);
-        customer.setEmail(cleanEmail);
-        Customer saved = customerRepository.save(customer);
+        Customer saved = customerRepository.save(cleanCustomer);
         return ResponseEntity.ok(Map.of("success", true, "message", "Client profile created.", "customer", saved));
     }
 

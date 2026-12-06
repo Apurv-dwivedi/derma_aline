@@ -94,6 +94,10 @@ public class SecurityAuthorizationTest {
         mockMvc.perform(get("/api/appointments")).andExpect(status().isForbidden());
         mockMvc.perform(get("/api/admin/reports/overview")).andExpect(status().isForbidden());
         mockMvc.perform(get("/api/admin/audit-logs")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/auth/admin-password/request-otp")
+                .contentType("application/json")
+                .content("{\"email\":\"admin@dermaaline.com\"}"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -175,6 +179,11 @@ public class SecurityAuthorizationTest {
                 .andExpect(jsonPath("$.success").value(true));
 
         mockMvc.perform(delete("/api/admin/system/purge-all-data")
+                .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+
+        mockMvc.perform(delete("/api/admin/clients")
                 .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false));

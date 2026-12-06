@@ -128,9 +128,12 @@ const Login = () => {
               <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: 0, fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
                 <Lock size={16} color="#7c6a5d" /> Password
               </label>
-              <a href="/auth?mode=forgot" style={{ fontSize: '0.82rem', color: '#7c6a5d', textDecoration: 'none', fontWeight: '500' }}>
-                Forgot Password?
-              </a>
+              <span
+                title="Staff and Admin passwords can be changed inside your authenticated portal with 6-digit email OTP verification or reset by the Clinic Owner."
+                style={{ fontSize: '0.8rem', color: '#7c6a5d', fontWeight: '500' }}
+              >
+                Use Portal OTP / Contact Owner to Reset
+              </span>
             </div>
             <input 
               type="password" 

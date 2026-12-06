@@ -84,6 +84,10 @@ public class AppointmentController {
         if (payload == null) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Request body cannot be empty."));
         }
+        Object honeypotObj = payload.getOrDefault("website", payload.get("honeypot"));
+        if (honeypotObj != null && !honeypotObj.toString().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Unable to process automated submission."));
+        }
         try {
             Object pNameObj = payload.getOrDefault("patientName", payload.get("customerName"));
             String rawPatientName = pNameObj != null ? pNameObj.toString() : null;

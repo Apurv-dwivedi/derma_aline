@@ -27,6 +27,8 @@ public class RateLimitService {
 
     private static final Logger logger = LoggerFactory.getLogger(RateLimitService.class);
     private static final long CLEANUP_RETENTION_MS = 5 * 60_000L;
+    private static final int MAX_LOGIN_FAILURES_PER_ACCOUNT = 5;
+    private static final long LOGIN_LOCKOUT_WINDOW_MS = 15 * 60_000L;
 
     @Autowired(required = false)
     private JdbcTemplate jdbcTemplate;
@@ -66,6 +68,57 @@ public class RateLimitService {
             }
         }
         return allowRequestInMemory(bucketKey, maxRequests, windowMs, nowMs);
+    }
+
+    public boolean isLoginLocked(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        String bucketKey = "login-lock:" + email.trim().toLowerCase(Locale.ENGLISH);
+        long nowMs = System.currentTimeMillis();
+        if (hasLiveDatabase()) {
+            try {
+                List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                    "SELECT window_start_ms, request_count FROM rate_limit_buckets WHERE bucket_key = ?",
+                    bucketKey
+                );
+                if (!rows.isEmpty()) {
+                    long windowStartMs = ((Number) rows.get(0).get("window_start_ms")).longValue();
+                    int count = ((Number) rows.get(0).get("request_count")).intValue();
+                    return (nowMs - windowStartMs <= LOGIN_LOCKOUT_WINDOW_MS) && count >= MAX_LOGIN_FAILURES_PER_ACCOUNT;
+                }
+                return false;
+            } catch (Exception e) {
+                logger.warn("Login lockout check notice: {}", e.getMessage());
+            }
+        }
+        MemoryBucket bucket = fallbackBuckets.get(bucketKey);
+        return bucket != null && bucket.isExhausted(MAX_LOGIN_FAILURES_PER_ACCOUNT, LOGIN_LOCKOUT_WINDOW_MS, nowMs);
+    }
+
+    public void recordLoginFailure(String email) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        String bucketKey = "login-lock:" + email.trim().toLowerCase(Locale.ENGLISH);
+        allowRequest(bucketKey, MAX_LOGIN_FAILURES_PER_ACCOUNT, LOGIN_LOCKOUT_WINDOW_MS, System.currentTimeMillis());
+    }
+
+    public void clearLoginFailures(String email) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        String bucketKey = "login-lock:" + email.trim().toLowerCase(Locale.ENGLISH);
+        fallbackBuckets.remove(bucketKey);
+        if (hasLiveDatabase()) {
+            try {
+                transactionTemplate.executeWithoutResult(status ->
+                    jdbcTemplate.update("DELETE FROM rate_limit_buckets WHERE bucket_key = ?", bucketKey)
+                );
+            } catch (Exception e) {
+                logger.warn("Login lockout clear notice: {}", e.getMessage());
+            }
+        }
     }
 
     private boolean hasLiveDatabase() {
@@ -199,6 +252,13 @@ public class RateLimitService {
                 return true;
             }
             return false;
+        }
+
+        synchronized boolean isExhausted(int maxRequests, long windowMs, long now) {
+            if (now - windowStart > windowMs) {
+                return false;
+            }
+            return requestCount >= maxRequests;
         }
     }
 }
