@@ -18,6 +18,7 @@ public class JwtTokenProvider {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtTokenProvider.class);
     private static final String TOKEN_VERSION_CLAIM = "tv";
+    private static final String PURPOSE_CLAIM = "purpose";
     private static final String EXPECTED_ISSUER = "derma-aline-api";
 
     @Value("${app.jwt.secret:}")
@@ -82,6 +83,24 @@ public class JwtTokenProvider {
         Claims claims = jwtParser().parseClaimsJws(token).getBody();
         Number tv = claims.get(TOKEN_VERSION_CLAIM, Number.class);
         return tv != null ? tv.longValue() : 0L;
+    }
+
+    public String generateStatusCheckToken(String email) {
+        Date currentDate = new Date();
+        Date expireDate = new Date(currentDate.getTime() + 900_000L); // 15 minutes
+        return Jwts.builder()
+                .setIssuer(EXPECTED_ISSUER)
+                .setSubject(email)
+                .claim(PURPOSE_CLAIM, "STATUS_CHECK")
+                .setIssuedAt(currentDate)
+                .setExpiration(expireDate)
+                .signWith(key(), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    public String getPurpose(String token) {
+        Claims claims = jwtParser().parseClaimsJws(token).getBody();
+        return claims.get(PURPOSE_CLAIM, String.class);
     }
 
     public boolean validateToken(String token) {

@@ -35,6 +35,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String token = getTokenFromRequest(request);
             if (StringUtils.hasText(token) && jwtTokenProvider.validateToken(token)) {
+                if ("STATUS_CHECK".equals(jwtTokenProvider.getPurpose(token))) {
+                    SecurityContextHolder.clearContext();
+                    filterChain.doFilter(request, response);
+                    return;
+                }
                 String username = jwtTokenProvider.getUsername(token);
                 long tokenVersion = jwtTokenProvider.getTokenVersion(token);
                 if (username != null && !username.trim().isEmpty()) {

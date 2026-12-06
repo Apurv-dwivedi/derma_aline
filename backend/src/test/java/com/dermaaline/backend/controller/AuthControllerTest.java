@@ -882,4 +882,40 @@ public class AuthControllerTest {
         verify(userRepository, times(1)).save(owner);
         verify(auditLogService, times(1)).record(eq("INTERNAL_PASSWORD_RESET_OTP"), eq("owner@dermaaline.com"), anyString(), anyString(), anyString(), anyString());
     }
+
+    @Test
+    void testAccountStatusCheckReportsReenabledAndRejectsForgedTokens() throws Exception {
+        // Forged / invalid token must be rejected with 400
+        when(jwtTokenProvider.validateToken("forged-token")).thenReturn(false);
+        mockMvc.perform(post("/api/auth/account-status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("token", "forged-token"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+
+        // Valid signed status token reports DISABLED, then ACTIVE once re-enabled
+        User staff = new User();
+        staff.setEmail("staff@dermaaline.com");
+        staff.setRole(User.Role.STAFF);
+        staff.setStatus(User.AccountStatus.DISABLED);
+
+        when(jwtTokenProvider.validateToken("valid-status-token")).thenReturn(true);
+        when(jwtTokenProvider.getUsername("valid-status-token")).thenReturn("staff@dermaaline.com");
+        when(userRepository.findByEmail("staff@dermaaline.com")).thenReturn(Optional.of(staff));
+
+        mockMvc.perform(post("/api/auth/account-status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("token", "valid-status-token"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DISABLED"))
+                .andExpect(jsonPath("$.enabled").value(false));
+
+        staff.setStatus(User.AccountStatus.ACTIVE);
+        mockMvc.perform(post("/api/auth/account-status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("token", "valid-status-token"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.enabled").value(true));
+    }
 }

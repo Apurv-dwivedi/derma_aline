@@ -36,6 +36,7 @@ API.interceptors.response.use((response) => {
     || requestUrl.includes('/auth/internal-reset-password')
     || requestUrl.includes('/auth/internal-forgot-password')
     || requestUrl.includes('/auth/staff/activate')
+    || requestUrl.includes('/auth/account-status')
     || requestUrl.includes('/login');
 
   const isPortalSessionEndpoint = requestUrl.startsWith('/staff')
@@ -59,6 +60,16 @@ API.interceptors.response.use((response) => {
   // Never redirect if the failing request is an authentication attempt itself,
   // so the UI can display the error message instead of refreshing the page
   if (isSessionRevoked) {
+    if (status === 403) {
+      const revokedToken = localStorage.getItem('token');
+      if (revokedToken) {
+        try {
+          sessionStorage.setItem('disabledStatusToken', revokedToken);
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    }
     clearAuthSession();
     localStorage.clear();
 

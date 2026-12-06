@@ -237,5 +237,13 @@ public class SecurityAuthorizationTest {
         mockMvc.perform(get("/api/staff/customers")
                 .header("Authorization", "Bearer " + tv1Token))
                 .andExpect(status().isForbidden());
+
+        // STATUS_CHECK purpose token cannot authenticate protected endpoints even when staff is ACTIVE
+        User activeStaff = buildUser("staff@test.com", "Staff", User.Role.STAFF, User.AccountStatus.ACTIVE);
+        when(userRepository.findByEmail("staff@test.com")).thenReturn(Optional.of(activeStaff));
+        String statusCheckToken = jwtTokenProvider.generateStatusCheckToken("staff@test.com");
+        mockMvc.perform(get("/api/staff/customers")
+                .header("Authorization", "Bearer " + statusCheckToken))
+                .andExpect(status().isForbidden());
     }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Lock, Mail, AlertCircle, Shield, CheckCircle2, KeyRound, ArrowLeft } from 'lucide-react';
 import API from '../services/api';
@@ -21,9 +21,61 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const isDisabledRedirect = new URLSearchParams(location.search).get('disabled') === '1';
+  const [disabledBannerDismissed, setDisabledBannerDismissed] = useState(false);
+  const [statusCheckToken, setStatusCheckToken] = useState(() => {
+    try {
+      return sessionStorage.getItem('disabledStatusToken') || '';
+    } catch {
+      return '';
+    }
+  });
 
   const isOwnerRoute = location.pathname.includes('/owner') || location.pathname.includes('/admin');
   const isStaffRoute = location.pathname.includes('/staff');
+
+  useEffect(() => {
+    if (!statusCheckToken) return undefined;
+
+    let cancelled = false;
+    const checkReenabledStatus = async () => {
+      try {
+        const res = await API.post('/auth/account-status', { token: statusCheckToken });
+        if (!cancelled && res.data?.enabled) {
+          setError('');
+          setDisabledBannerDismissed(true);
+          setSuccess('Your portal access has been enabled by clinic management. You may sign in now.');
+          setStatusCheckToken('');
+          try {
+            sessionStorage.removeItem('disabledStatusToken');
+          } catch {
+            // Ignore storage errors
+          }
+          if (window.location.search.includes('disabled=1')) {
+            window.history.replaceState({}, '', location.pathname);
+          }
+        }
+      } catch {
+        // Ignore transient or expired status check tokens
+      }
+    };
+
+    checkReenabledStatus();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkReenabledStatus();
+      }
+    };
+    window.addEventListener('focus', checkReenabledStatus);
+    document.addEventListener('visibilitychange', handleVisibility);
+    const interval = setInterval(checkReenabledStatus, 4000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      window.removeEventListener('focus', checkReenabledStatus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [statusCheckToken, location.pathname]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -55,6 +107,13 @@ const Login = () => {
       localStorage.setItem('role', role);
       localStorage.setItem('fullName', fullName || '');
       localStorage.setItem('email', email);
+      try {
+        sessionStorage.removeItem('disabledStatusToken');
+      } catch {
+        // Ignore storage errors
+      }
+      setStatusCheckToken('');
+      setDisabledBannerDismissed(true);
 
       // Route workers to Staff Workspace, and managers to Full Admin Dashboard
       if (upperRole === 'STAFF') {
@@ -64,7 +123,18 @@ const Login = () => {
       }
     } catch (err) {
       console.error("Internal login failed:", err);
+      setSuccess('');
       setError(err.response?.data?.message || 'Invalid credentials or access restricted.');
+      const nextStatusToken = err.response?.data?.statusCheckToken;
+      if (nextStatusToken) {
+        setStatusCheckToken(nextStatusToken);
+        setDisabledBannerDismissed(false);
+        try {
+          sessionStorage.setItem('disabledStatusToken', nextStatusToken);
+        } catch {
+          // Ignore storage errors
+        }
+      }
     } finally {
       setLoading(false);
     }
@@ -161,7 +231,7 @@ const Login = () => {
           </p>
         </div>
 
-        {(error || isDisabledRedirect) && (
+        {(error || (isDisabledRedirect && !disabledBannerDismissed)) && (
           <div style={{ 
             display: 'flex', 
             alignItems: 'center', 

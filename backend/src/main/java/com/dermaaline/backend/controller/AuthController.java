@@ -221,8 +221,11 @@ public class AuthController {
         }
         User user = userOpt.get();
         if (user.getStatus() == User.AccountStatus.DISABLED) {
+            String statusCheckToken = jwtTokenProvider.generateStatusCheckToken(cleanEmail);
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                 "success", false,
+                "accountDisabled", true,
+                "statusCheckToken", statusCheckToken,
                 "message", "Your account has been deactivated. Please contact clinic management."
             ));
         }
@@ -732,8 +735,11 @@ public class AuthController {
         }
 
         if (user.getStatus() == User.AccountStatus.DISABLED) {
+            String statusCheckToken = jwtTokenProvider.generateStatusCheckToken(cleanEmail);
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                 "success", false,
+                "accountDisabled", true,
+                "statusCheckToken", statusCheckToken,
                 "message", "Your account has been deactivated. Please contact clinic management."
             ));
         }
@@ -982,8 +988,11 @@ public class AuthController {
 
         User user = userOpt.get();
         if (user.getStatus() == User.AccountStatus.DISABLED) {
+            String statusCheckToken = jwtTokenProvider.generateStatusCheckToken(cleanEmail);
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                 "success", false,
+                "accountDisabled", true,
+                "statusCheckToken", statusCheckToken,
                 "message", "Your account has been deactivated. Please contact clinic management."
             ));
         }
@@ -1305,6 +1314,41 @@ public class AuthController {
         }
         SecurityContextHolder.clearContext();
         return ResponseEntity.ok(Map.of("success", true, "message", "Logged out securely."));
+    }
+
+    /**
+     * Verifies a server-signed statusCheckToken / prior JWT signature and returns whether
+     * that account's portal access is currently ACTIVE or DISABLED (zero email enumeration).
+     */
+    @PostMapping("/account-status")
+    public ResponseEntity<?> checkAccountStatus(@RequestBody(required = false) Map<String, String> payload) {
+        String token = payload != null ? payload.get("token") : null;
+        if (token == null || token.trim().isEmpty() || !jwtTokenProvider.validateToken(token.trim())) {
+            return ResponseEntity.badRequest().body(Map.of(
+                "success", false,
+                "message", "Valid status verification token is required."
+            ));
+        }
+
+        String email = SecuritySanitizer.sanitizeEmail(jwtTokenProvider.getUsername(token.trim()));
+        if (email == null) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Invalid status token subject."));
+        }
+
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("success", false, "message", "Account not found."));
+        }
+
+        User user = userOpt.get();
+        String statusStr = user.getStatus().name();
+        boolean isEnabled = user.getStatus() == User.AccountStatus.ACTIVE;
+
+        return ResponseEntity.ok(Map.of(
+            "success", true,
+            "status", statusStr,
+            "enabled", isEnabled
+        ));
     }
 
     private String issueJwtForUser(User user, String roleAuthority) {

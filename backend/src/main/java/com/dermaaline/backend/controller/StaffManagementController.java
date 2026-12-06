@@ -378,9 +378,13 @@ public class StaffManagementController {
                     }
 
                     auditLogService.record("STAFF_STATUS_CHANGED", getActorEmail(), "ADMIN", "USER", user.getEmail(), "Account status updated to " + user.getStatus());
+                    String staffLabel = user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getEmail();
+                    String statusMsg = nextStatus == User.AccountStatus.ACTIVE
+                            ? "Portal access enabled for " + staffLabel + ". They can now sign in."
+                            : "Portal access disabled for " + staffLabel + ". Active sessions have been signed out.";
                     return ResponseEntity.ok(Map.of(
                         "success", true,
-                        "message", "Staff status updated to " + user.getStatus(),
+                        "message", statusMsg,
                         "status", user.getStatus().name()
                     ));
                 } catch (IllegalArgumentException e) {

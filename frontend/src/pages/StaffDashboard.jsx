@@ -109,6 +109,12 @@ const StaffDashboard = () => {
     } catch (err) {
       console.error("Failed to load staff workspace:", err);
       if (err.response?.status === 401 || err.response?.status === 403) {
+        if (err.response?.status === 403) {
+          const revokedToken = localStorage.getItem('token');
+          if (revokedToken) {
+            try { sessionStorage.setItem('disabledStatusToken', revokedToken); } catch { /* ignore */ }
+          }
+        }
         clearAuthSession();
         localStorage.clear();
         navigate('/staff/login?disabled=1', { replace: true });
@@ -136,6 +142,12 @@ const StaffDashboard = () => {
         })
         .catch((err) => {
           if (err.response?.status === 401 || err.response?.status === 403) {
+            if (err.response?.status === 403) {
+              const revokedToken = localStorage.getItem('token');
+              if (revokedToken) {
+                try { sessionStorage.setItem('disabledStatusToken', revokedToken); } catch { /* ignore */ }
+              }
+            }
             clearAuthSession();
             localStorage.clear();
             navigate('/staff/login?disabled=1', { replace: true });
