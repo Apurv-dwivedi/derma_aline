@@ -346,7 +346,6 @@ public class StaffManagementController {
     }
 
     @RequestMapping(value = "/members/{id}/status", method = {RequestMethod.PATCH, RequestMethod.POST})
-    @Transactional
     public ResponseEntity<?> toggleMemberStatus(@PathVariable Long id, @RequestBody Map<String, String> payload) {
         return userRepository.findById(id).map(user -> {
             if (user.getRole() != User.Role.STAFF) {
@@ -363,14 +362,19 @@ public class StaffManagementController {
                     userRepository.save(user);
 
                     if (user.getEmail() != null) {
-                        staffInvitationRepository.findByEmail(user.getEmail().trim().toLowerCase()).ifPresent(inv -> {
-                            inv.setStatus(nextStatus == User.AccountStatus.DISABLED
-                                    ? StaffInvitation.InvitationStatus.DISABLED
-                                    : (nextStatus == User.AccountStatus.ACTIVE
-                                        ? StaffInvitation.InvitationStatus.ACTIVE
-                                        : StaffInvitation.InvitationStatus.INVITED));
-                            staffInvitationRepository.save(inv);
-                        });
+                        String cleanStaffEmail = user.getEmail().trim().toLowerCase();
+                        try {
+                            staffInvitationRepository.findByEmail(cleanStaffEmail).ifPresent(inv -> {
+                                inv.setStatus(nextStatus == User.AccountStatus.DISABLED
+                                        ? StaffInvitation.InvitationStatus.DISABLED
+                                        : (nextStatus == User.AccountStatus.ACTIVE
+                                            ? StaffInvitation.InvitationStatus.ACTIVE
+                                            : StaffInvitation.InvitationStatus.INVITED));
+                                staffInvitationRepository.save(inv);
+                            });
+                        } catch (Exception invEx) {
+                            logger.warn("Notice syncing staff invitation status for {}: {}", SecuritySanitizer.maskEmail(cleanStaffEmail), invEx.getMessage());
+                        }
                     }
 
                     auditLogService.record("STAFF_STATUS_CHANGED", getActorEmail(), "ADMIN", "USER", user.getEmail(), "Account status updated to " + user.getStatus());

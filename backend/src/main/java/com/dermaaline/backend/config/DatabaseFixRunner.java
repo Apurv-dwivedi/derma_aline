@@ -31,9 +31,13 @@ public class DatabaseFixRunner {
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token VARCHAR(255);",
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expiry TIMESTAMP;",
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture TEXT;",
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version BIGINT DEFAULT 0;",
+                "ALTER TABLE users DROP CONSTRAINT IF EXISTS users_status_check;",
+                "ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;",
                 "ALTER TABLE customers ADD COLUMN IF NOT EXISTS profile_picture TEXT;",
                 "UPDATE users SET status = 'ACTIVE' WHERE status IS NULL;",
                 "UPDATE users SET role = 'CUSTOMER' WHERE role IS NULL;",
+                "UPDATE users SET token_version = 0 WHERE token_version IS NULL;",
 
                 // 2. Appointments table backward-compatible column mappings
                 "ALTER TABLE appointments ADD COLUMN IF NOT EXISTS customer_name VARCHAR(255);",
@@ -68,6 +72,9 @@ public class DatabaseFixRunner {
                     "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);",
                 "ALTER TABLE staff_invitations ADD COLUMN IF NOT EXISTS phone VARCHAR(255);",
                 "ALTER TABLE staff_invitations ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'INVITED';",
+                "ALTER TABLE staff_invitations DROP CONSTRAINT IF EXISTS staff_invitations_status_check;",
+                "ALTER TABLE appointments DROP CONSTRAINT IF EXISTS appointments_status_check;",
+                "ALTER TABLE contact_messages DROP CONSTRAINT IF EXISTS contact_messages_status_check;",
 
                 // 5. Treatment Records table verification and completed appointment sync
                 "CREATE TABLE IF NOT EXISTS treatment_records (" +
