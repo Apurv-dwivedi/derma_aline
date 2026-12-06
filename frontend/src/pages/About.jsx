@@ -15,13 +15,13 @@ const About = () => {
       {/* Main Split Section: Square Image on Left, Text & Details on Right */}
       <div style={{ display: 'flex', gap: '50px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '60px' }}>
         
-        {/* Left Side: Square Clinic Interior Image */}
-        <div style={{ flex: '1', minWidth: 'min(100%, 280px)', maxWidth: '480px', margin: '0 auto' }}>
-          <div style={{ aspectRatio: '1 / 1', width: '100%', borderRadius: 'var(--radius-lg)', overflow: 'hidden', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)', backgroundColor: 'var(--bg-white)' }}>
+        {/* Left Side: Clinic Cosmetologist Portrait */}
+        <div style={{ flex: '1', minWidth: 'min(100%, 280px)', maxWidth: '460px', margin: '0 auto' }}>
+          <div style={{ aspectRatio: '3 / 4', width: '100%', borderRadius: 'var(--radius-lg)', overflow: 'hidden', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)', backgroundColor: 'var(--bg-white)' }}>
             <img 
-              src="/clinic-interior.webp" 
-              alt="Derma Aline Clinic Interior" 
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', imageRendering: 'crisp-edges' }} 
+              src="/prisha-singh-cosmetologist.jpg" 
+              alt="Prisha Singh - Cosmetologist at Derma Aline Aesthetics" 
+              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block' }} 
             />
           </div>
         </div>
