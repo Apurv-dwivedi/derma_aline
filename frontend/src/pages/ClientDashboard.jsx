@@ -397,7 +397,7 @@ const ClientDashboard = () => {
   }
 
   return (
-    <div style={{ maxWidth: '1360px', margin: '0 auto', padding: '16px 20px 60px 20px' }}>
+    <div className="portal-shell-client">
       {/* Hidden File Input for Avatar Photo Upload */}
       <input 
         type="file" 
@@ -409,22 +409,7 @@ const ClientDashboard = () => {
 
       {/* Floating Refresh Confirmation Toast */}
       {refreshToast && (
-        <div style={{
-          position: 'fixed',
-          bottom: '24px',
-          right: '24px',
-          backgroundColor: '#2c221e',
-          color: '#ffffff',
-          padding: '12px 20px',
-          borderRadius: '8px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-          zIndex: 9999,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          fontSize: '0.88rem',
-          fontWeight: '500'
-        }}>
+        <div className="portal-toast">
           <CheckCircle2 size={16} color="#4ade80" /> {refreshToast}
         </div>
       )}
@@ -568,17 +553,7 @@ const ClientDashboard = () => {
           </div>
 
           {/* Desktop Content Header */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '14px',
-            padding: '16px 24px',
-            border: '1px solid #ebdcd0',
-            boxShadow: '0 2px 10px rgba(44, 34, 30, 0.02)',
-            marginBottom: '20px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
+          <div className="portal-desktop-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{
                 width: '38px',
@@ -626,7 +601,7 @@ const ClientDashboard = () => {
       {activeTab === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
           {/* Quick Metrics */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '20px' }}>
             <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '12px', border: '1px solid #ebdcd0' }}>
               <div style={{ fontSize: '0.8rem', color: '#8c7b70', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Appointments Booked
@@ -730,8 +705,8 @@ const ClientDashboard = () => {
           </div>
 
           {/* Recent Treatment Highlight */}
-          <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '14px', border: '1px solid #ebdcd0' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <div style={{ backgroundColor: '#ffffff', padding: 'clamp(16px, 3vw, 30px)', borderRadius: '14px', border: '1px solid #ebdcd0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
               <h2 style={{ fontSize: '1.25rem', color: '#2c221e', fontFamily: 'var(--font-heading)', margin: 0, fontWeight: '600' }}>
                 Latest Clinical Treatment Record
               </h2>
@@ -808,7 +783,7 @@ const ClientDashboard = () => {
             </div>
 
             <form onSubmit={handleBookAppointment} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '18px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '18px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#4a3b32', marginBottom: '6px' }}>
                     Procedure / Treatment <span style={{ color: '#b91c1c' }}>*</span>
@@ -1047,7 +1022,7 @@ const ClientDashboard = () => {
 
       {/* TAB: TREATMENT CATALOGUE & PRICING */}
       {activeTab === 'catalogue' && (
-        <div style={{ backgroundColor: '#ffffff', padding: '32px', borderRadius: '16px', border: '1px solid #ebdcd0' }}>
+        <div style={{ backgroundColor: '#ffffff', padding: 'clamp(16px, 3vw, 32px)', borderRadius: '16px', border: '1px solid #ebdcd0' }}>
           <div style={{ marginBottom: '24px' }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#806657', fontSize: '0.78rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' }}>
               <HeartPulse size={14} /> Comprehensive Clinic Menu
@@ -1154,7 +1129,7 @@ const ClientDashboard = () => {
             return (
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
                 gap: '16px'
               }}>
                 {filtered.map((item) => (
@@ -1240,7 +1215,7 @@ const ClientDashboard = () => {
 
       {/* TAB 2: MY TREATMENTS */}
       {activeTab === 'treatments' && (
-        <div style={{ backgroundColor: '#ffffff', padding: '32px', borderRadius: '16px', border: '1px solid #ebdcd0' }}>
+        <div style={{ backgroundColor: '#ffffff', padding: 'clamp(16px, 3vw, 32px)', borderRadius: '16px', border: '1px solid #ebdcd0' }}>
           <div style={{ marginBottom: '24px' }}>
             <h2 style={{ fontSize: '1.35rem', color: '#2c221e', fontFamily: 'var(--font-heading)', fontWeight: '600', margin: '0 0 6px 0' }}>
               Official Treatment History
@@ -1306,8 +1281,8 @@ const ClientDashboard = () => {
 
       {/* TAB 3: MY PROFILE */}
       {activeTab === 'profile' && (
-        <div style={{ backgroundColor: '#ffffff', padding: '36px', borderRadius: '16px', border: '1px solid #ebdcd0', maxWidth: '680px', margin: '0 auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div style={{ backgroundColor: '#ffffff', padding: 'clamp(16px, 3vw, 36px)', borderRadius: '16px', border: '1px solid #ebdcd0', maxWidth: '680px', margin: '0 auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
             <div>
               <h2 style={{ fontSize: '1.35rem', color: '#2c221e', fontFamily: 'var(--font-heading)', fontWeight: '600', margin: '0 0 4px 0' }}>
                 Client Profile
@@ -1489,21 +1464,21 @@ const ClientDashboard = () => {
             </form>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 0', borderBottom: '1px solid #ebdcd0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px 14px', padding: '14px 0', borderBottom: '1px solid #ebdcd0' }}>
                 <span style={{ color: '#8c7b70', fontSize: '0.88rem' }}>Full Legal Name</span>
-                <span style={{ color: '#2c221e', fontWeight: '600', fontSize: '0.92rem' }}>{profile?.fullName}</span>
+                <span style={{ color: '#2c221e', fontWeight: '600', fontSize: '0.92rem', wordBreak: 'break-word' }}>{profile?.fullName}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 0', borderBottom: '1px solid #ebdcd0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px 14px', padding: '14px 0', borderBottom: '1px solid #ebdcd0' }}>
                 <span style={{ color: '#8c7b70', fontSize: '0.88rem' }}>Email Address</span>
-                <span style={{ color: '#2c221e', fontWeight: '600', fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  {profile?.email} <CheckCircle2 size={14} color="#16a34a" />
+                <span style={{ color: '#2c221e', fontWeight: '600', fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px', wordBreak: 'break-all' }}>
+                  {profile?.email} <CheckCircle2 size={14} color="#16a34a" style={{ flexShrink: 0 }} />
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 0', borderBottom: '1px solid #ebdcd0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px 14px', padding: '14px 0', borderBottom: '1px solid #ebdcd0' }}>
                 <span style={{ color: '#8c7b70', fontSize: '0.88rem' }}>Phone Number</span>
                 <span style={{ color: '#2c221e', fontWeight: '600', fontSize: '0.92rem' }}>{profile?.phone || 'Not provided'}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 0', borderBottom: '1px solid #ebdcd0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px 14px', padding: '14px 0', borderBottom: '1px solid #ebdcd0' }}>
                 <span style={{ color: '#8c7b70', fontSize: '0.88rem' }}>Role Isolation</span>
                 <span style={{ backgroundColor: '#f7f2ed', color: '#806657', padding: '4px 10px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: '700' }}>
                   CUSTOMER (PRIVATE SUITE)
@@ -1516,7 +1491,7 @@ const ClientDashboard = () => {
 
       {/* TAB 4: MY ENQUIRIES */}
       {activeTab === 'enquiries' && (
-        <div style={{ backgroundColor: '#ffffff', padding: '32px', borderRadius: '16px', border: '1px solid #ebdcd0' }}>
+        <div style={{ backgroundColor: '#ffffff', padding: 'clamp(16px, 3vw, 32px)', borderRadius: '16px', border: '1px solid #ebdcd0' }}>
           <div style={{ marginBottom: '24px' }}>
             <h2 style={{ fontSize: '1.35rem', color: '#2c221e', fontFamily: 'var(--font-heading)', fontWeight: '600', margin: '0 0 6px 0' }}>
               My Submitted Enquiries
@@ -1567,7 +1542,7 @@ const ClientDashboard = () => {
 
       {/* TAB 5: NOTIFICATIONS */}
       {activeTab === 'notifications' && (
-        <div style={{ backgroundColor: '#ffffff', padding: '32px', borderRadius: '16px', border: '1px solid #ebdcd0' }}>
+        <div style={{ backgroundColor: '#ffffff', padding: 'clamp(16px, 3vw, 32px)', borderRadius: '16px', border: '1px solid #ebdcd0' }}>
           <div style={{ marginBottom: '24px' }}>
             <h2 style={{ fontSize: '1.35rem', color: '#2c221e', fontFamily: 'var(--font-heading)', fontWeight: '600', margin: '0 0 6px 0' }}>
               Clinical Notifications
@@ -1630,7 +1605,7 @@ const ClientDashboard = () => {
 
       {/* TAB 6: PRIVACY & SECURITY */}
       {activeTab === 'security' && (
-        <div style={{ backgroundColor: '#ffffff', padding: '36px', borderRadius: '16px', border: '1px solid #ebdcd0', maxWidth: '600px', margin: '0 auto' }}>
+        <div style={{ backgroundColor: '#ffffff', padding: 'clamp(16px, 3vw, 36px)', borderRadius: '16px', border: '1px solid #ebdcd0', maxWidth: '600px', margin: '0 auto' }}>
           <div style={{ marginBottom: '24px' }}>
             <h2 style={{ fontSize: '1.35rem', color: '#2c221e', fontFamily: 'var(--font-heading)', fontWeight: '600', margin: '0 0 6px 0' }}>
               Privacy & Security

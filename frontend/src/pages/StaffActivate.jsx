@@ -59,23 +59,8 @@ const StaffActivate = () => {
   };
 
   return (
-    <div style={{
-      minHeight: '80vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '40px 20px',
-      backgroundColor: '#fbf9f6'
-    }}>
-      <div style={{
-        width: '100%',
-        maxWidth: '460px',
-        backgroundColor: '#ffffff',
-        borderRadius: '16px',
-        padding: '38px',
-        border: '1px solid #ebdcd0',
-        boxShadow: '0 10px 30px rgba(44, 34, 30, 0.05)'
-      }}>
+    <div className="staff-auth-page-bg">
+      <div className="staff-auth-card" style={{ maxWidth: '460px' }}>
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
           <div style={{
             display: 'inline-flex',

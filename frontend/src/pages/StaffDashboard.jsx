@@ -311,25 +311,10 @@ const StaffDashboard = () => {
   const ActiveTabIcon = currentActiveTabObj.icon;
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '16px 20px 60px 20px' }}>
+    <div className="portal-shell">
       {/* Floating Refresh Confirmation Toast */}
       {refreshToast && (
-        <div style={{
-          position: 'fixed',
-          bottom: '24px',
-          right: '24px',
-          backgroundColor: '#2c221e',
-          color: '#ffffff',
-          padding: '12px 20px',
-          borderRadius: '8px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-          zIndex: 9999,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          fontSize: '0.88rem',
-          fontWeight: '500'
-        }}>
+        <div className="portal-toast">
           <CheckCircle2 size={16} color="#4ade80" /> {refreshToast}
         </div>
       )}
@@ -474,7 +459,7 @@ const StaffDashboard = () => {
           <div style={{
             backgroundColor: '#ffffff',
             borderRadius: '16px',
-            padding: '24px 28px',
+            padding: 'clamp(16px, 3vw, 24px) clamp(16px, 3vw, 28px)',
             border: '1px solid #ebdcd0',
             boxShadow: '0 4px 20px rgba(44, 34, 30, 0.03)',
             marginBottom: '22px',
@@ -566,7 +551,7 @@ const StaffDashboard = () => {
           )}
 
           {/* Operational Metrics Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '18px', marginBottom: '22px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '18px', marginBottom: '22px' }}>
             <div style={{ backgroundColor: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #ebdcd0' }}>
               <div style={{ fontSize: '0.8rem', color: '#8c7b70', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Client Profiles
@@ -678,7 +663,7 @@ const StaffDashboard = () => {
 
       {/* TAB: TREATMENT CATALOGUE & PRICING (STAFF ACCESS) */}
       {activeTab === 'catalogue' && (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #ebdcd0', padding: '30px' }}>
+        <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #ebdcd0', padding: 'clamp(16px, 3vw, 30px)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '15px' }}>
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#806657', fontSize: '0.78rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' }}>
@@ -803,7 +788,7 @@ const StaffDashboard = () => {
             return (
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
                 gap: '16px'
               }}>
                 {filtered.map((item) => (
@@ -1139,16 +1124,9 @@ const StaffDashboard = () => {
 
       {/* MODAL 1: RECORD TREATMENT */}
       {showRecordModal && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px'
-        }}>
-          <div style={{
-            backgroundColor: '#ffffff', borderRadius: '16px', padding: '32px',
-            maxWidth: '560px', width: '100%', maxHeight: '90vh', overflowY: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div className="portal-modal-backdrop" style={{ zIndex: 1000 }}>
+          <div className="portal-modal-card" style={{ maxWidth: '560px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}>
               <h2 style={{ fontSize: '1.3rem', color: '#2c221e', margin: 0, fontWeight: '600' }}>Record Clinical Treatment Session</h2>
               <button onClick={() => setShowRecordModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={20} /></button>
             </div>
@@ -1166,7 +1144,7 @@ const StaffDashboard = () => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#4a3b32', marginBottom: '4px' }}>Treatment Service</label>
                   <input
@@ -1238,13 +1216,9 @@ const StaffDashboard = () => {
 
       {/* MODAL 2: ADD CLIENT PROFILE */}
       {showCustomerModal && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px'
-        }}>
-          <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '32px', maxWidth: '480px', width: '100%' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div className="portal-modal-backdrop" style={{ zIndex: 1000 }}>
+          <div className="portal-modal-card" style={{ maxWidth: '480px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}>
               <h2 style={{ fontSize: '1.3rem', color: '#2c221e', margin: 0, fontWeight: '600' }}>Create Client Profile</h2>
               <button onClick={() => setShowCustomerModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={20} /></button>
             </div>
@@ -1311,17 +1285,9 @@ const StaffDashboard = () => {
 
       {/* MODAL 3: CHANGE STAFF PASSWORD WITH 6-DIGIT EMAIL OTP */}
       {showPasswordModal && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px'
-        }}>
-          <div style={{
-            backgroundColor: '#ffffff', borderRadius: '16px', padding: '30px',
-            maxWidth: '440px', width: '100%', boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
-            maxHeight: '90vh', overflowY: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div className="portal-modal-backdrop" style={{ zIndex: 1000 }}>
+          <div className="portal-modal-card" style={{ maxWidth: '440px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <KeyRound size={20} color="#806657" />
                 <h3 style={{ margin: 0, fontSize: '1.25rem', color: '#2c221e', fontFamily: 'var(--font-heading)' }}>

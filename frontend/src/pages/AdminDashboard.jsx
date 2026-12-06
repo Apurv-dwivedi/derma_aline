@@ -760,25 +760,10 @@ const AdminDashboard = () => {
   const ActiveTabIcon = currentActiveTabObj.icon;
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '16px 20px 60px 20px' }}>
+    <div className="portal-shell">
       {/* Floating Refresh Confirmation Toast */}
       {refreshToast && (
-        <div style={{
-          position: 'fixed',
-          bottom: '24px',
-          right: '24px',
-          backgroundColor: '#2c221e',
-          color: '#ffffff',
-          padding: '12px 20px',
-          borderRadius: '8px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-          zIndex: 9999,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          fontSize: '0.88rem',
-          fontWeight: '500'
-        }}>
+        <div className="portal-toast">
           <CheckCircle2 size={16} color="#4ade80" /> {refreshToast}
         </div>
       )}
@@ -903,17 +888,7 @@ const AdminDashboard = () => {
           </div>
 
           {/* Desktop Content Header */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '14px',
-            padding: '16px 24px',
-            border: '1px solid #ebdcd0',
-            boxShadow: '0 2px 10px rgba(44, 34, 30, 0.02)',
-            marginBottom: '20px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
+          <div className="portal-desktop-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{
                 width: '38px',
@@ -948,7 +923,7 @@ const AdminDashboard = () => {
           )}
 
           {/* Top Operational Summary Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px', marginBottom: '24px' }}>
             <div style={{ backgroundColor: 'var(--bg-white)', padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-light)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Registered Clients</span>
@@ -996,7 +971,7 @@ const AdminDashboard = () => {
 
       {/* TAB 1: APPOINTMENTS */}
       {activeTab === 'appointments' && (
-        <div style={{ backgroundColor: 'var(--bg-white)', padding: '30px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+        <div style={{ backgroundColor: 'var(--bg-white)', padding: 'clamp(16px, 3vw, 30px)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
             <h2 style={{ fontSize: '1.4rem', color: 'var(--color-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>Live Patient Appointments</h2>
             
@@ -1116,7 +1091,7 @@ const AdminDashboard = () => {
 
       {/* TAB 2: CLIENT CRM */}
       {activeTab === 'clients' && (
-        <div style={{ backgroundColor: 'var(--bg-white)', padding: '30px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+        <div style={{ backgroundColor: 'var(--bg-white)', padding: 'clamp(16px, 3vw, 30px)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
             <div>
               <h2 style={{ fontSize: '1.4rem', color: 'var(--color-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>Client CRM & History</h2>
@@ -1227,7 +1202,7 @@ const AdminDashboard = () => {
       {/* TAB 3: OPERATIONAL REPORTS */}
       {activeTab === 'reports' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
-          <div style={{ backgroundColor: 'var(--bg-white)', padding: '30px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+          <div style={{ backgroundColor: 'var(--bg-white)', padding: 'clamp(16px, 3vw, 30px)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
             <h3 style={{ fontSize: '1.3rem', color: 'var(--color-primary)', marginBottom: '8px', fontFamily: 'var(--font-heading)' }}>
               Treatment Volume & Service Popularity Breakdown
             </h3>
@@ -1289,7 +1264,7 @@ const AdminDashboard = () => {
           )}
 
           {/* Add Staff Member with Initial Password */}
-          <div style={{ backgroundColor: 'var(--bg-white)', padding: '30px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+          <div style={{ backgroundColor: 'var(--bg-white)', padding: 'clamp(16px, 3vw, 30px)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
               <UserPlus size={22} color="var(--color-accent)" />
               <h3 style={{ fontSize: '1.3rem', color: 'var(--color-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>
@@ -1300,7 +1275,7 @@ const AdminDashboard = () => {
               Sends a secure 24-hour single-use onboarding link to your team member so they can activate their account and set their personal password at <strong>/staff/activate</strong>. No plaintext passwords are ever generated or emailed.
             </p>
 
-            <form onSubmit={handleEnrollStaff} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px' }}>
+            <form onSubmit={handleEnrollStaff} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '15px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', marginBottom: '6px', color: 'var(--color-primary)' }}>Full Name *</label>
                 <input 
@@ -1361,7 +1336,7 @@ const AdminDashboard = () => {
           </div>
 
           {/* Salon Staff Team Members */}
-          <div style={{ backgroundColor: 'var(--bg-white)', padding: '30px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+          <div style={{ backgroundColor: 'var(--bg-white)', padding: 'clamp(16px, 3vw, 30px)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
               <div>
                 <h3 style={{ fontSize: '1.3rem', color: 'var(--color-primary)', margin: '0 0 4px', fontFamily: 'var(--font-heading)' }}>
@@ -1482,7 +1457,7 @@ const AdminDashboard = () => {
 
       {/* TAB 5: MESSAGES / INQUIRIES */}
       {activeTab === 'messages' && (
-        <div style={{ backgroundColor: 'var(--bg-white)', padding: '30px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+        <div style={{ backgroundColor: 'var(--bg-white)', padding: 'clamp(16px, 3vw, 30px)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
             <div>
               <h2 style={{ fontSize: '1.4rem', color: 'var(--color-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>Client Inquiries & Messages</h2>
@@ -1624,7 +1599,7 @@ const AdminDashboard = () => {
       {/* TAB 7: SECURITY & ADMIN PASSWORD */}
       {activeTab === 'security' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '25px', maxWidth: '650px', margin: '0 auto' }}>
-          <div style={{ backgroundColor: 'var(--bg-white)', padding: '35px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+          <div style={{ backgroundColor: 'var(--bg-white)', padding: 'clamp(16px, 3vw, 35px)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
               <KeyRound size={24} color="var(--color-accent)" />
               <h3 style={{ fontSize: '1.35rem', color: 'var(--color-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>
@@ -1770,7 +1745,7 @@ const AdminDashboard = () => {
 
       {/* TAB: TREATMENT SECTION */}
       {activeTab === 'treatments' && (
-        <div style={{ backgroundColor: 'var(--bg-white)', padding: '30px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
+        <div style={{ backgroundColor: 'var(--bg-white)', padding: 'clamp(16px, 3vw, 30px)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-soft)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
             <div>
               <h2 style={{ fontSize: '1.4rem', color: 'var(--color-primary)', margin: '0 0 4px', fontFamily: 'var(--font-heading)' }}>
@@ -1794,7 +1769,7 @@ const AdminDashboard = () => {
 
           {/* Search & Category Filter Bar */}
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative', flex: '1', minWidth: '240px' }}>
+            <div style={{ position: 'relative', flex: '1', minWidth: 'min(100%, 240px)' }}>
               <Search size={16} style={{ position: 'absolute', left: '12px', top: '12px', color: 'var(--text-light)' }} />
               <input 
                 type="text" 
@@ -1944,16 +1919,9 @@ const AdminDashboard = () => {
 
       {/* MODAL: ADD / EDIT TREATMENT */}
       {showTreatmentModal && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px'
-        }}>
-          <div style={{
-            backgroundColor: '#ffffff', borderRadius: '16px', padding: '32px',
-            maxWidth: '550px', width: '100%', maxHeight: '90vh', overflowY: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div className="portal-modal-backdrop" style={{ zIndex: 1000 }}>
+          <div className="portal-modal-card" style={{ maxWidth: '550px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}>
               <h2 style={{ fontSize: '1.3rem', color: '#2c221e', margin: 0, fontWeight: '600' }}>
                 {treatmentForm.id ? 'Edit Treatment Details' : 'Add Treatment Entry'}
               </h2>
@@ -2089,7 +2057,7 @@ const AdminDashboard = () => {
                 </select>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', marginBottom: '6px', color: '#4a3b32' }}>Price (INR)</label>
                   <input 
@@ -2159,16 +2127,9 @@ const AdminDashboard = () => {
 
       {/* MODAL: CLIENT DETAIL VIEW */}
       {selectedClient && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px'
-        }}>
-          <div style={{
-            backgroundColor: '#ffffff', borderRadius: '16px', padding: '32px',
-            maxWidth: '650px', width: '100%', maxHeight: '85vh', overflowY: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div className="portal-modal-backdrop" style={{ zIndex: 1000 }}>
+          <div className="portal-modal-card" style={{ maxWidth: '650px', maxHeight: '85vh' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}>
               <div>
                 <h2 style={{ fontSize: '1.4rem', color: '#2c221e', margin: 0, fontWeight: '600' }}>
                   {selectedClient.customer?.fullName}
