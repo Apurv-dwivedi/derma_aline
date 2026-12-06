@@ -453,7 +453,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // Staff Management: Send secure single-use invitation link (zero plaintext passwords)
+  // Staff Management: Provision active staff account and email auto-generated temporary password (no activation links)
   const handleEnrollStaff = async (e) => {
     e.preventDefault();
     setStaffActionLoading(true);
@@ -467,35 +467,35 @@ const AdminDashboard = () => {
         designation: newStaff.designation,
         phone: newStaff.phone
       });
-      setStaffSuccess(response.data.message || 'Secure staff onboarding link dispatched!');
+      setStaffSuccess(response.data.message || 'Staff account created and temporary password emailed!');
       setNewStaff({ fullName: '', email: '', designation: 'Skin Therapist', phone: '' });
       fetchData();
-      setTimeout(() => setStaffSuccess(''), 5000);
+      setTimeout(() => setStaffSuccess(''), 6000);
     } catch (err) {
-      console.error("Failed to invite staff member:", err);
-      setStaffError(err.response?.data?.message || 'Failed to send staff invitation.');
+      console.error("Failed to create staff member:", err);
+      setStaffError(err.response?.data?.message || 'Failed to create staff account or send temporary password.');
       fetchData();
-      setTimeout(() => setStaffError(''), 5000);
+      setTimeout(() => setStaffError(''), 6000);
     } finally {
       setStaffActionLoading(false);
     }
   };
 
-  // Staff Management: Send secure single-use password setup / reset link (never prompts/emails plaintext password)
+  // Staff Management: Generate and email a fresh temporary password (revokes active sessions)
   const handleSendStaffResetLink = async (id, name, email) => {
-    if (!window.confirm(`Send a secure 24-hour onboarding / password reset link to ${name || email}?\n\nExisting sessions for this staff member will be signed out until setup is completed.`)) {
+    if (!window.confirm(`Generate and email a new temporary password to ${name || email}?\n\nExisting sessions for this staff member will be signed out.`)) {
       return;
     }
     setStaffSuccess('');
     setStaffError('');
     try {
       const res = await API.post(`/admin/staff/members/${id}/reset-invite`);
-      setStaffSuccess(res.data.message || `Secure setup/reset link sent to ${email}!`);
+      setStaffSuccess(res.data.message || `New temporary password emailed to ${email}!`);
       fetchData();
-      setTimeout(() => setStaffSuccess(''), 5000);
+      setTimeout(() => setStaffSuccess(''), 6000);
     } catch (err) {
-      setStaffError(err.response?.data?.message || 'Failed to dispatch staff setup link.');
-      setTimeout(() => setStaffError(''), 5000);
+      setStaffError(err.response?.data?.message || 'Failed to email temporary password.');
+      setTimeout(() => setStaffError(''), 6000);
     }
   };
 
@@ -1274,11 +1274,11 @@ const AdminDashboard = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
               <UserPlus size={22} color="var(--color-accent)" />
               <h3 style={{ fontSize: '1.3rem', color: 'var(--color-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>
-                Invite New Staff Member
+                Add New Staff Member
               </h3>
             </div>
             <p style={{ color: 'var(--text-light)', fontSize: '0.9rem', marginBottom: '20px' }}>
-              Sends a secure 24-hour single-use onboarding link to your team member so they can activate their account and set their personal password at <strong>/staff/activate</strong>. No plaintext passwords are ever generated or emailed.
+              Creates an active staff workspace account and emails an auto-generated temporary password directly to their Gmail inbox. They can sign in immediately at <strong>/staff/login</strong> and change their password anytime from their dashboard.
             </p>
 
             <form onSubmit={handleEnrollStaff} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '15px' }}>
@@ -1335,7 +1335,7 @@ const AdminDashboard = () => {
                   className="btn-primary" 
                   style={{ width: '100%', padding: '11px 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontWeight: '700' }}
                 >
-                  <UserPlus size={16} /> {staffActionLoading ? 'Sending Invite...' : 'Send Onboarding Invite'}
+                  <UserPlus size={16} /> {staffActionLoading ? 'Creating Staff...' : 'Add Staff & Email Password'}
                 </button>
               </div>
             </form>
@@ -1349,7 +1349,7 @@ const AdminDashboard = () => {
                   Salon Staff Members ({staffMembers.length})
                 </h3>
                 <p style={{ color: 'var(--text-light)', fontSize: '0.85rem', margin: 0 }}>
-                  Manage clinical staff access. Issue secure password reset links, disable access immediately, or remove departing staff.
+                  Manage clinical staff access. Email a new temporary password, disable access immediately, or remove departing staff.
                 </p>
               </div>
             </div>
@@ -1399,7 +1399,7 @@ const AdminDashboard = () => {
                               type="button"
                               onClick={() => handleSendStaffResetLink(staff.id, staff.fullName, staff.email)}
                               disabled={staff.status === 'DISABLED'}
-                              title="Send single-use onboarding or password reset link"
+                              title="Generate and email a new temporary password"
                               style={{
                                 padding: '6px 12px',
                                 backgroundColor: '#f5f0eb',
@@ -1415,7 +1415,7 @@ const AdminDashboard = () => {
                                 gap: '4px'
                               }}
                             >
-                              <Mail size={13} /> {staff.status === 'PENDING_VERIFICATION' ? 'Resend Invite' : 'Send Reset Link'}
+                              <Mail size={13} /> Send Temp Password
                             </button>
                             <button
                               type="button"

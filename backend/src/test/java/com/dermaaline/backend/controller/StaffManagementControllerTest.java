@@ -69,7 +69,7 @@ public class StaffManagementControllerTest {
     }
 
     @Test
-    void testSendStaffInvitationUsesSingleUseTokenAndNeverExposesOrEmailsPasswords() throws Exception {
+    void testSendStaffInvitationIssuesTemporaryPasswordWithoutActivationLinks() throws Exception {
         when(userRepository.findByEmail("therapist@dermaaline.com")).thenReturn(Optional.empty());
         when(staffInvitationRepository.findByEmail("therapist@dermaaline.com")).thenReturn(Optional.empty());
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -86,21 +86,32 @@ public class StaffManagementControllerTest {
                         "password", "AttemptedPlaintextPass"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.status").value("INVITED"))
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.initialPassword").doesNotExist());
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
-        assertEquals(User.AccountStatus.PENDING_VERIFICATION, userCaptor.getValue().getStatus());
+        assertEquals(User.AccountStatus.ACTIVE, userCaptor.getValue().getStatus());
         assertFalse(passwordEncoder.matches("AttemptedPlaintextPass", userCaptor.getValue().getPassword()),
-                "Client-supplied plaintext passwords must be ignored during invite onboarding");
+                "Client-supplied plaintext passwords must be ignored; server generates temporary password");
 
         ArgumentCaptor<String> bodyCaptor = ArgumentCaptor.forClass(String.class);
         verify(emailService).sendEmail(eq("therapist@dermaaline.com"), anyString(), bodyCaptor.capture());
         String emailBody = bodyCaptor.getValue();
-        assertTrue(emailBody.contains("/staff/activate?token="));
-        assertFalse(emailBody.contains("Initial Password"));
+        assertTrue(emailBody.contains("Temporary Password:"));
+        assertFalse(emailBody.contains("/staff/activate?token="));
+        assertFalse(emailBody.contains("http://"));
+        assertFalse(emailBody.contains("https://"));
         assertFalse(emailBody.contains("AttemptedPlaintextPass"));
+
+        String tempPassLine = emailBody.lines()
+                .filter(l -> l.startsWith("Temporary Password: "))
+                .findFirst()
+                .orElse("");
+        String issuedTempPass = tempPassLine.replace("Temporary Password: ", "").trim();
+        assertTrue(issuedTempPass.length() >= 10, "Issued temporary password must meet minimum length policy");
+        assertTrue(passwordEncoder.matches(issuedTempPass, userCaptor.getValue().getPassword()),
+                "Stored BCrypt hash must match emailed temporary password");
 
         verify(auditLogService, times(1)).record(eq("STAFF_INVITED"), anyString(), eq("ADMIN"),
                 eq("STAFF_INVITATION"), eq("therapist@dermaaline.com"), anyString());
@@ -152,7 +163,7 @@ public class StaffManagementControllerTest {
     }
 
     @Test
-    void testResetInviteRotatesTokenVersionAndNeverEmailsPasswords() throws Exception {
+    void testResetInviteIssuesTemporaryPasswordRevokesTokenVersionAndOmitsLinks() throws Exception {
         User staff = new User();
         staff.setId(89L);
         staff.setEmail("reset.staff@dermaaline.com");
@@ -173,7 +184,10 @@ public class StaffManagementControllerTest {
         assertEquals(2L, staff.getTokenVersion());
         ArgumentCaptor<String> bodyCaptor = ArgumentCaptor.forClass(String.class);
         verify(emailService).sendEmail(eq("reset.staff@dermaaline.com"), anyString(), bodyCaptor.capture());
-        assertTrue(bodyCaptor.getValue().contains("/staff/activate?token="));
-        assertFalse(bodyCaptor.getValue().toLowerCase().contains("updated password"));
+        String body = bodyCaptor.getValue();
+        assertTrue(body.contains("Temporary Password:"));
+        assertFalse(body.contains("/staff/activate?token="));
+        assertFalse(body.contains("http://"));
+        assertFalse(body.contains("https://"));
     }
 }

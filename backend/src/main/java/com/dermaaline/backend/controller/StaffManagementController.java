@@ -20,6 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -30,6 +31,12 @@ import java.util.stream.Collectors;
 public class StaffManagementController {
 
     private static final Logger logger = LoggerFactory.getLogger(StaffManagementController.class);
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final String TEMP_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final String TEMP_LOWER = "abcdefghjkmnpqrstuvwxyz";
+    private static final String TEMP_DIGITS = "23456789";
+    private static final String TEMP_SYMBOLS = "@#$%!";
+    private static final String TEMP_ALL = TEMP_UPPER + TEMP_LOWER + TEMP_DIGITS + TEMP_SYMBOLS;
 
     private String getActorEmail() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -107,44 +114,47 @@ public class StaffManagementController {
                 if (existing.getRole() == User.Role.STAFF && existing.getStatus() == User.AccountStatus.ACTIVE) {
                     return ResponseEntity.badRequest().body(Map.of(
                         "success", false,
-                        "message", "This staff account is already active. Use Send Password Reset Link or status controls in the table below."
+                        "message", "This staff account is already active. Use Send Temp Password in the team table below if they need a new temporary password."
                     ));
                 }
             }
 
-            // Create/update staff user strictly in PENDING_VERIFICATION until single-use token activation
+            // Generate a strong single-purpose temporary password via SecureRandom so staff can sign in right away
+            String temporaryPassword = generateTemporaryPassword();
+
             User staffUser = existingOpt.orElseGet(User::new);
             staffUser.setEmail(cleanEmail);
             staffUser.setFullName(fullName != null && !fullName.isEmpty() ? fullName : "Clinic Staff");
             staffUser.setPhone(phone != null && !phone.isEmpty() ? phone : staffUser.getPhone());
             staffUser.setRole(User.Role.STAFF);
-            staffUser.setStatus(User.AccountStatus.PENDING_VERIFICATION);
-            // Random unexposed placeholder hash (<72 bytes for BCrypt); account cannot sign in until staff sets their own password via activation token
-            staffUser.setPassword(passwordEncoder.encode(UUID.randomUUID().toString() + UUID.randomUUID().toString().substring(0, 16)));
+            staffUser.setStatus(User.AccountStatus.ACTIVE);
+            staffUser.setPassword(passwordEncoder.encode(temporaryPassword));
             staffUser.incrementTokenVersion();
             userRepository.save(staffUser);
 
-            String activationToken = UUID.randomUUID().toString();
             StaffInvitation invitation = staffInvitationRepository.findByEmail(cleanEmail)
                     .orElseGet(StaffInvitation::new);
             invitation.setEmail(cleanEmail);
             invitation.setFullName(staffUser.getFullName());
             invitation.setDesignation(designation != null && !designation.isEmpty() ? designation : "Skin Therapist");
             invitation.setPhone(staffUser.getPhone());
-            invitation.setToken(activationToken);
-            invitation.setStatus(StaffInvitation.InvitationStatus.INVITED);
+            invitation.setToken(null);
+            invitation.setStatus(StaffInvitation.InvitationStatus.ACTIVE);
             invitation.setExpiresAt(LocalDateTime.now().plusHours(24));
             invitation.setCreatedAt(LocalDateTime.now());
             staffInvitationRepository.save(invitation);
 
-            String activationUrl = buildActivationUrl(activationToken);
-            String subject = "Staff Workspace Invitation | Derma Aline Aesthétics Clinic";
+            String subject = "Staff Workspace Credentials | Derma Aline Aesthétics Clinic";
             String body = "Dear " + staffUser.getFullName() + ",\n\n"
-                    + "You have been invited to join the clinical team at Derma Aline Aesthétics Skin Clinic as "
+                    + "Welcome to the clinical team at Derma Aline Aesthétics Skin Clinic as "
                     + invitation.getDesignation() + ".\n\n"
-                    + "Please activate your account and create your personal password using the single-use onboarding link below:\n"
-                    + activationUrl + "\n\n"
-                    + "For your security, this invitation link is valid for 24 hours and does not contain any password.\n\n"
+                    + "Your Staff Workspace account is now active. Use the temporary login credentials below to sign in:\n\n"
+                    + "Work Email: " + cleanEmail + "\n"
+                    + "Temporary Password: " + temporaryPassword + "\n\n"
+                    + "How to change your password later:\n"
+                    + "1. Sign in at the Derma Aline Staff Workspace using the temporary password above.\n"
+                    + "2. Click \"Change Password\" inside your Staff Dashboard (or use \"Forgot Password?\" on the login page) whenever you wish to set your own personal password.\n\n"
+                    + "For your security, keep this temporary password private until you update it.\n\n"
                     + "Warm regards,\n"
                     + "Derma Aline Clinic Administration";
 
@@ -155,23 +165,23 @@ public class StaffManagementController {
                 "ADMIN",
                 "STAFF_INVITATION",
                 cleanEmail,
-                "Staff invitation prepared for " + staffUser.getFullName() + " (emailDispatched=" + sent + ")"
+                "Staff account provisioned with temporary password for " + staffUser.getFullName() + " (emailDispatched=" + sent + ")"
             );
 
             if (!sent) {
                 return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
                     "success", false,
                     "inviteSaved", true,
-                    "status", "INVITED",
+                    "status", "ACTIVE",
                     "email", cleanEmail,
-                    "message", "Staff invitation saved, but the onboarding email could not be delivered right now. Please check email settings and click Resend Invite."
+                    "message", "Staff account created, but the credential email could not be delivered right now. Please check email settings and click Send Temp Password in the table below."
                 ));
             }
 
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "status", "INVITED",
-                "message", "Secure onboarding invitation link sent to " + cleanEmail + ". The staff member can activate access and set their password using the link.",
+                "status", "ACTIVE",
+                "message", "Staff account created and temporary password emailed to " + cleanEmail + ". They can sign in right away and change it later.",
                 "email", cleanEmail,
                 "fullName", staffUser.getFullName(),
                 "designation", invitation.getDesignation()
@@ -187,16 +197,18 @@ public class StaffManagementController {
     public ResponseEntity<?> sendStaffActivationOrResetLink(@PathVariable Long id) {
         return userRepository.findById(id).map(user -> {
             if (user.getRole() != User.Role.STAFF) {
-                return ResponseEntity.status(403).body(Map.of("success", false, "message", "Can only manage staff onboarding invitations."));
+                return ResponseEntity.status(403).body(Map.of("success", false, "message", "Can only manage staff credentials."));
             }
             if (user.getStatus() == User.AccountStatus.DISABLED) {
                 return ResponseEntity.badRequest().body(Map.of("success", false, "message", "This staff account is currently disabled. Enable the account first."));
             }
 
+            String temporaryPassword = generateTemporaryPassword();
+            user.setPassword(passwordEncoder.encode(temporaryPassword));
+            user.setStatus(User.AccountStatus.ACTIVE);
             user.incrementTokenVersion();
             userRepository.save(user);
 
-            String token = UUID.randomUUID().toString();
             StaffInvitation invitation = staffInvitationRepository.findByEmail(user.getEmail())
                     .orElseGet(StaffInvitation::new);
             invitation.setEmail(user.getEmail());
@@ -205,44 +217,44 @@ public class StaffManagementController {
             if (invitation.getDesignation() == null || invitation.getDesignation().isBlank()) {
                 invitation.setDesignation("Skin Therapist");
             }
-            invitation.setToken(token);
-            invitation.setStatus(StaffInvitation.InvitationStatus.INVITED);
+            invitation.setToken(null);
+            invitation.setStatus(StaffInvitation.InvitationStatus.ACTIVE);
             invitation.setExpiresAt(LocalDateTime.now().plusHours(24));
             if (invitation.getCreatedAt() == null) {
                 invitation.setCreatedAt(LocalDateTime.now());
             }
             staffInvitationRepository.save(invitation);
 
-            String activationUrl = buildActivationUrl(token);
-            String subject = "Staff Onboarding & Password Setup Link | Derma Aline Aesthétics Clinic";
+            String subject = "Your New Staff Workspace Temporary Password | Derma Aline Aesthétics Clinic";
             String body = "Dear " + user.getFullName() + ",\n\n"
-                    + "The clinic administrator has issued a secure single-use staff workspace setup link for your account.\n\n"
-                    + "Please use the link below to set your password and sign in:\n"
-                    + activationUrl + "\n\n"
-                    + "This link expires in 24 hours. Any previous staff portal sessions have been signed out.\n\n"
+                    + "The clinic administrator has issued a new temporary password for your Derma Aline Staff Workspace account.\n\n"
+                    + "Work Email: " + user.getEmail() + "\n"
+                    + "Temporary Password: " + temporaryPassword + "\n\n"
+                    + "Please sign in using this temporary password and click \"Change Password\" inside your Staff Dashboard (or use \"Forgot Password?\" on the login page) anytime to set your own personal password.\n\n"
+                    + "Any previous staff portal sessions have been signed out for security.\n\n"
                     + "Warm regards,\n"
                     + "Derma Aline Clinic Administration";
 
             boolean sent = emailService.sendEmail(user.getEmail(), subject, body);
             auditLogService.record(
-                "STAFF_RESET_LINK_ISSUED",
+                "STAFF_TEMP_PASSWORD_ISSUED",
                 getActorEmail(),
                 "ADMIN",
                 "STAFF_INVITATION",
                 user.getEmail(),
-                "Single-use activation/reset link issued (emailDispatched=" + sent + ")"
+                "New temporary password issued and prior sessions revoked (emailDispatched=" + sent + ")"
             );
 
             if (!sent) {
                 return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
                     "success", false,
-                    "message", "Reset link generated, but email delivery failed right now. Please try again shortly."
+                    "message", "Temporary password generated, but email delivery failed right now. Please try again shortly."
                 ));
             }
 
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "message", "Secure single-use setup/reset link sent to " + user.getEmail()
+                "message", "A new temporary password has been emailed to " + user.getEmail() + ". Prior sessions have been signed out."
             ));
         }).orElse(ResponseEntity.status(404).body(Map.of("success", false, "message", "Staff account not found.")));
     }
@@ -284,38 +296,52 @@ public class StaffManagementController {
     @Transactional
     public ResponseEntity<?> resendInvitation(@PathVariable Long id) {
         return staffInvitationRepository.findById(id).map(invitation -> {
-            if (invitation.getStatus() == StaffInvitation.InvitationStatus.ACTIVE
-                    || invitation.getStatus() == StaffInvitation.InvitationStatus.REVOKED) {
+            if (invitation.getStatus() == StaffInvitation.InvitationStatus.REVOKED) {
                 return ResponseEntity.badRequest().body(Map.of(
                     "success", false,
-                    "message", "Cannot resend an invitation that is already " + invitation.getStatus().name().toLowerCase() + "."
+                    "message", "Cannot resend credentials for a revoked invitation."
                 ));
             }
-            String token = UUID.randomUUID().toString();
-            invitation.setToken(token);
-            invitation.setStatus(StaffInvitation.InvitationStatus.INVITED);
+            String cleanEmail = SecuritySanitizer.sanitizeEmail(invitation.getEmail());
+            if (cleanEmail == null) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Invalid invitation email."));
+            }
+
+            String temporaryPassword = generateTemporaryPassword();
+            User staffUser = userRepository.findByEmail(cleanEmail).orElseGet(User::new);
+            staffUser.setEmail(cleanEmail);
+            staffUser.setFullName(invitation.getFullName() != null ? invitation.getFullName() : "Clinic Staff");
+            staffUser.setPhone(invitation.getPhone());
+            staffUser.setRole(User.Role.STAFF);
+            staffUser.setStatus(User.AccountStatus.ACTIVE);
+            staffUser.setPassword(passwordEncoder.encode(temporaryPassword));
+            staffUser.incrementTokenVersion();
+            userRepository.save(staffUser);
+
+            invitation.setToken(null);
+            invitation.setStatus(StaffInvitation.InvitationStatus.ACTIVE);
             invitation.setExpiresAt(LocalDateTime.now().plusHours(24));
             staffInvitationRepository.save(invitation);
 
-            String activationUrl = buildActivationUrl(token);
-            String subject = "Staff Invitation (Renewed) | Derma Aline Aesthétics Clinic";
-            String body = "Dear " + invitation.getFullName() + ",\n\n"
-                    + "Your onboarding link for Derma Aline Aesthétics Skin Clinic has been renewed.\n\n"
-                    + "Please click the link below to activate your staff workspace:\n"
-                    + activationUrl + "\n\n"
-                    + "This link is valid for 24 hours and contains no passwords.\n\n"
+            String subject = "Staff Workspace Credentials | Derma Aline Aesthétics Clinic";
+            String body = "Dear " + staffUser.getFullName() + ",\n\n"
+                    + "Here is a temporary password to sign in to your Derma Aline Aesthétics Staff Workspace:\n\n"
+                    + "Work Email: " + cleanEmail + "\n"
+                    + "Temporary Password: " + temporaryPassword + "\n\n"
+                    + "Once signed in, click \"Change Password\" inside your Staff Dashboard (or use \"Forgot Password?\" on the login page) anytime to set your own personal password.\n\n"
+                    + "Warm regards,\n"
                     + "Derma Aline Clinic Administration";
 
-            boolean sent = emailService.sendEmail(invitation.getEmail(), subject, body);
-            auditLogService.record("STAFF_INVITATION_RESENT", getActorEmail(), "ADMIN", "STAFF_INVITATION", invitation.getEmail(), "Invitation link renewed (emailDispatched=" + sent + ")");
+            boolean sent = emailService.sendEmail(cleanEmail, subject, body);
+            auditLogService.record("STAFF_INVITATION_RESENT", getActorEmail(), "ADMIN", "STAFF_INVITATION", cleanEmail, "Temporary password re-issued (emailDispatched=" + sent + ")");
 
             if (!sent) {
                 return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
                     "success", false,
-                    "message", "Invitation link renewed, but email delivery failed right now. Please check email settings."
+                    "message", "Temporary password generated, but email delivery failed right now. Please check email settings."
                 ));
             }
-            return ResponseEntity.ok(Map.of("success", true, "message", "Invitation resent to " + invitation.getEmail()));
+            return ResponseEntity.ok(Map.of("success", true, "message", "Temporary password emailed to " + cleanEmail));
         }).orElse(ResponseEntity.status(404).body(Map.of("success", false, "message", "Invitation not found.")));
     }
 
@@ -452,8 +478,17 @@ public class StaffManagementController {
         return ResponseEntity.status(404).body(Map.of("success", false, "message", "Staff member not found."));
     }
 
-    private String buildActivationUrl(String token) {
-        String base = (frontendUrl != null && !frontendUrl.isBlank()) ? frontendUrl.trim() : "https://derma-aline.vercel.app";
-        return base.replaceAll("/+$", "") + "/staff/activate?token=" + token;
+    private String generateTemporaryPassword() {
+        List<Character> chars = new ArrayList<>(12);
+        for (int i = 0; i < 2; i++) chars.add(TEMP_UPPER.charAt(SECURE_RANDOM.nextInt(TEMP_UPPER.length())));
+        for (int i = 0; i < 5; i++) chars.add(TEMP_LOWER.charAt(SECURE_RANDOM.nextInt(TEMP_LOWER.length())));
+        for (int i = 0; i < 3; i++) chars.add(TEMP_DIGITS.charAt(SECURE_RANDOM.nextInt(TEMP_DIGITS.length())));
+        for (int i = 0; i < 2; i++) chars.add(TEMP_SYMBOLS.charAt(SECURE_RANDOM.nextInt(TEMP_SYMBOLS.length())));
+        Collections.shuffle(chars, SECURE_RANDOM);
+        StringBuilder sb = new StringBuilder(chars.size());
+        for (Character c : chars) {
+            sb.append(c);
+        }
+        return sb.toString();
     }
 }
