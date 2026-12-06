@@ -328,6 +328,15 @@ const Treatments = () => {
                             src={treatment.image || '/clinic-interior.webp'} 
                             alt={`Derma Aline ${treatment.name}`} 
                             loading="lazy"
+                            decoding="async"
+                            onError={(e) => {
+                              const currentSrc = e.currentTarget.getAttribute('src') || '';
+                              if (currentSrc.toLowerCase().endsWith('.jpg')) {
+                                e.currentTarget.src = currentSrc.replace(/\.jpg$/i, '.webp');
+                              } else if (currentSrc !== '/clinic-interior.webp') {
+                                e.currentTarget.src = '/clinic-interior.webp';
+                              }
+                            }}
                           />
                         </div>
 

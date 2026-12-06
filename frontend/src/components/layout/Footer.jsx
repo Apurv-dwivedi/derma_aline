@@ -13,6 +13,8 @@ const Footer = () => {
               <img 
                 src="/logo.webp" 
                 alt="Derma Aline Logo" 
+                loading="lazy"
+                decoding="async"
                 style={{ 
                   width: '72px', 
                   height: '72px', 

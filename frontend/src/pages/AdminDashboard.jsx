@@ -1855,7 +1855,16 @@ const AdminDashboard = () => {
                         <img 
                           src={tr.imageUrl || '/clinic-interior.webp'} 
                           alt={tr.name} 
-                          onError={(e) => { e.currentTarget.src = '/clinic-interior.webp'; }}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            const currentSrc = e.currentTarget.getAttribute('src') || '';
+                            if (currentSrc.toLowerCase().endsWith('.jpg')) {
+                              e.currentTarget.src = currentSrc.replace(/\.jpg$/i, '.webp');
+                            } else if (currentSrc !== '/clinic-interior.webp') {
+                              e.currentTarget.src = '/clinic-interior.webp';
+                            }
+                          }}
                           style={{ width: '44px', height: '44px', borderRadius: '8px', objectFit: 'cover', border: '1px solid #ebdcd0', display: 'block' }} 
                         />
                       </td>

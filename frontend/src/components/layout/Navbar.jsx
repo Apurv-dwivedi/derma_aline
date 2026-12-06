@@ -59,6 +59,8 @@ const Navbar = () => {
                     <img
                         src="/logo.webp"
                         alt="Derma Aline Logo"
+                        decoding="async"
+                        fetchPriority="high"
                         style={{
                             width: '54px',
                             height: '54px',
