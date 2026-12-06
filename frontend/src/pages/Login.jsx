@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Lock, Mail, AlertCircle, Shield, CheckCircle2, KeyRound, ArrowLeft } from 'lucide-react';
 import API from '../services/api';
+import PasswordInput from '../components/PasswordInput';
 import '../styles/pages.css';
 
 const Login = () => {
@@ -240,14 +241,14 @@ const Login = () => {
                 Forgot Password?
               </button>
             </div>
-            <input 
-              type="password" 
-              className="form-input" 
-              placeholder="••••••••••••" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              required 
-              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9', boxSizing: 'border-box' }} 
+            <PasswordInput
+              className="form-input"
+              placeholder="••••••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              iconColor="#7c6a5d"
+              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9' }}
             />
           </div>
 
@@ -320,28 +321,28 @@ const Login = () => {
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
               <Lock size={15} color="#7c6a5d" /> New Password (10+ characters)
             </label>
-            <input
-              type="password"
+            <PasswordInput
               className="form-input"
               placeholder="At least 10 characters"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
-              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9', boxSizing: 'border-box' }}
+              iconColor="#7c6a5d"
+              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9' }}
             />
           </div>
           <div className="form-group" style={{ marginBottom: '18px' }}>
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
               <Lock size={15} color="#7c6a5d" /> Confirm New Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
               className="form-input"
               placeholder="Re-enter new password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
-              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9', boxSizing: 'border-box' }}
+              iconColor="#7c6a5d"
+              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9' }}
             />
           </div>
           <button

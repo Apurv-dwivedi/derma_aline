@@ -6,6 +6,7 @@ import {
   ShieldCheck, Sparkles, X, KeyRound, Menu
 } from 'lucide-react';
 import API, { performServerLogout } from '../services/api';
+import PasswordInput from '../components/PasswordInput';
 import { TREATMENTS_DATA, TREATMENT_CATEGORIES } from '../data/treatmentsData';
 import '../styles/pages.css';
 
@@ -1322,37 +1323,34 @@ const StaffDashboard = () => {
             <form onSubmit={handleUpdateStaffPassword} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#4a3b32', marginBottom: '4px' }}>Current Password *</label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   placeholder="••••••••••••"
                   value={staffPasswordForm.oldPassword}
                   onChange={(e) => setStaffPasswordForm({ ...staffPasswordForm, oldPassword: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ebdcd0', outline: 'none', fontSize: '0.9rem', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ebdcd0', outline: 'none', fontSize: '0.9rem' }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#4a3b32', marginBottom: '4px' }}>New Password (min 6 chars) *</label>
-                <input
-                  type="password"
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#4a3b32', marginBottom: '4px' }}>New Password (min 10 chars) *</label>
+                <PasswordInput
                   required
                   placeholder="••••••••••••"
                   value={staffPasswordForm.newPassword}
                   onChange={(e) => setStaffPasswordForm({ ...staffPasswordForm, newPassword: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ebdcd0', outline: 'none', fontSize: '0.9rem', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ebdcd0', outline: 'none', fontSize: '0.9rem' }}
                 />
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#4a3b32', marginBottom: '4px' }}>Confirm New Password *</label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   placeholder="••••••••••••"
                   value={staffPasswordForm.confirmPassword}
                   onChange={(e) => setStaffPasswordForm({ ...staffPasswordForm, confirmPassword: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ebdcd0', outline: 'none', fontSize: '0.9rem', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ebdcd0', outline: 'none', fontSize: '0.9rem' }}
                 />
               </div>
 

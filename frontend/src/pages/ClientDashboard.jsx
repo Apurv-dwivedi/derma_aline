@@ -7,6 +7,7 @@ import {
   Search, Plus, ArrowRight, Menu, X
 } from 'lucide-react';
 import API, { performServerLogout } from '../services/api';
+import PasswordInput from '../components/PasswordInput';
 import { TREATMENTS_DATA, TREATMENT_CATEGORIES } from '../data/treatmentsData';
 import { clearAuthSession, getAuthenticatedSession, getTodayLocalDateString } from '../utils/authSession';
 import '../styles/pages.css';
@@ -1618,8 +1619,7 @@ const ClientDashboard = () => {
           <form onSubmit={handleChangePassword} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#4a3b32', marginBottom: '6px' }}>Current Password</label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 placeholder="••••••••"
                 value={oldPassword}
@@ -1630,10 +1630,9 @@ const ClientDashboard = () => {
 
             <div>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#4a3b32', marginBottom: '6px' }}>New Password</label>
-              <input
-                type="password"
+              <PasswordInput
                 required
-                placeholder="Min 6 characters"
+                placeholder="Min 8 characters"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #ebdcd0', outline: 'none', fontSize: '0.9rem' }}
@@ -1642,8 +1641,7 @@ const ClientDashboard = () => {
 
             <div>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#4a3b32', marginBottom: '6px' }}>Confirm New Password</label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 placeholder="Re-enter new password"
                 value={confirmNewPassword}
