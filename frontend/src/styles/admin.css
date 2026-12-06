@@ -135,6 +135,10 @@
 }
 
 @media (max-width: 480px) {
+  .admin-table {
+    min-width: 0;
+  }
+
   .admin-table th, .admin-table td {
     padding: 10px 12px;
     font-size: 0.85rem;

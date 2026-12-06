@@ -127,11 +127,11 @@ const Contact = () => {
             </div>
 
             <div style={{ display: 'flex', gap: '15px', marginBottom: '20px', flexWrap: 'wrap' }}>
-              <div className="form-group" style={{ flex: '1', minWidth: '150px' }}>
+              <div className="form-group" style={{ flex: '1', minWidth: 'min(100%, 150px)' }}>
                 <label className="form-label" style={{ fontWeight: '600', marginBottom: '8px', display: 'block' }}>Email Address</label>
                 <input type="email" name="email" value={formData.email} onChange={handleInputChange} className="form-input" required placeholder="you@example.com" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-light)' }} />
               </div>
-              <div className="form-group" style={{ flex: '1', minWidth: '150px' }}>
+              <div className="form-group" style={{ flex: '1', minWidth: 'min(100%, 150px)' }}>
                 <label className="form-label" style={{ fontWeight: '600', marginBottom: '8px', display: 'block' }}>Phone Number</label>
                 <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} className="form-input" required placeholder="9876543210" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-light)' }} />
               </div>

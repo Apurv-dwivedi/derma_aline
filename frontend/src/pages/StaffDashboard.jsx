@@ -612,14 +612,14 @@ const StaffDashboard = () => {
 
       {/* TAB 1: CLINICAL TREATMENT RECORDS */}
       {activeTab === 'treatments' && (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ebdcd0', overflowX: 'auto' }}>
+        <div className="portal-staff-table-card" style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ebdcd0', overflowX: 'auto' }}>
           {filteredTreatmentRecords.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '50px 20px', color: '#8c7b70' }}>
               <HeartPulse size={36} color="#c2b4a8" style={{ marginBottom: '10px' }} />
               <p style={{ margin: 0 }}>No treatment records match your search criteria.</p>
             </div>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '850px' }}>
+            <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '850px' }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid #ebdcd0', color: '#8c7b70', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   <th style={{ padding: '14px 16px' }}>Client</th>
@@ -633,25 +633,27 @@ const StaffDashboard = () => {
               <tbody>
                 {filteredTreatmentRecords.map((tr) => (
                   <tr key={tr.id} style={{ borderBottom: '1px solid #ebdcd0' }}>
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ fontWeight: '600', color: '#2c221e' }}>{tr.customerName}</div>
-                      <div style={{ fontSize: '0.8rem', color: '#8c7b70' }}>{tr.customerEmail}</div>
+                    <td data-label="Client" style={{ padding: '14px 16px' }}>
+                      <div>
+                        <div style={{ fontWeight: '600', color: '#2c221e' }}>{tr.customerName}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#8c7b70' }}>{tr.customerEmail}</div>
+                      </div>
                     </td>
-                    <td style={{ padding: '14px 16px', fontWeight: '500', color: '#806657' }}>
+                    <td data-label="Treatment" style={{ padding: '14px 16px', fontWeight: '500', color: '#806657' }}>
                       {tr.treatmentName}
                     </td>
-                    <td style={{ padding: '14px 16px', fontSize: '0.88rem', color: '#6e5d53' }}>
+                    <td data-label="Date" style={{ padding: '14px 16px', fontSize: '0.88rem', color: '#6e5d53' }}>
                       {new Date(tr.treatmentDate).toLocaleDateString()}
                     </td>
-                    <td style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#5c4d44', maxWidth: '240px' }}>
+                    <td data-label="Clinical Notes" className="portal-cell-stack" style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#5c4d44', maxWidth: '240px' }}>
                       {tr.clinicalNotes || 'Session completed as scheduled.'}
                     </td>
-                    <td style={{ padding: '14px 16px', fontSize: '0.82rem', color: '#854d0e', maxWidth: '240px' }}>
-                      <span style={{ backgroundColor: '#fefce8', padding: '4px 8px', borderRadius: '4px', border: '1px solid #fef08a' }}>
+                    <td data-label="Aftercare" className="portal-cell-stack" style={{ padding: '14px 16px', fontSize: '0.82rem', color: '#854d0e', maxWidth: '240px' }}>
+                      <span style={{ backgroundColor: '#fefce8', padding: '4px 8px', borderRadius: '4px', border: '1px solid #fef08a', display: 'inline-block' }}>
                         {tr.aftercareInstructions || 'Standard hydration and SPF.'}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 16px', fontSize: '0.82rem', color: '#8c7b70' }}>
+                    <td data-label="Recorded By" style={{ padding: '14px 16px', fontSize: '0.82rem', color: '#8c7b70' }}>
                       {tr.practitionerName || 'Staff'}
                     </td>
                   </tr>
@@ -876,14 +878,14 @@ const StaffDashboard = () => {
 
       {/* TAB 2: CLIENT DIRECTORY */}
       {activeTab === 'customers' && (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ebdcd0', overflowX: 'auto' }}>
+        <div className="portal-staff-table-card" style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ebdcd0', overflowX: 'auto' }}>
           {filteredCustomers.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '50px 20px', color: '#8c7b70' }}>
               <Users size={36} color="#c2b4a8" style={{ marginBottom: '10px' }} />
               <p style={{ margin: 0 }}>No client profiles found.</p>
             </div>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '700px' }}>
+            <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '700px' }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid #ebdcd0', color: '#8c7b70', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   <th style={{ padding: '14px 16px' }}>Client Name</th>
@@ -896,11 +898,11 @@ const StaffDashboard = () => {
               <tbody>
                 {filteredCustomers.map((c) => (
                   <tr key={c.id} style={{ borderBottom: '1px solid #ebdcd0' }}>
-                    <td style={{ padding: '14px 16px', fontWeight: '600', color: '#2c221e' }}>{c.fullName}</td>
-                    <td style={{ padding: '14px 16px', color: '#6e5d53', fontSize: '0.88rem' }}>{c.email}</td>
-                    <td style={{ padding: '14px 16px', color: '#6e5d53', fontSize: '0.88rem' }}>{c.phone || '—'}</td>
-                    <td style={{ padding: '14px 16px', color: '#5c4d44', fontSize: '0.85rem' }}>{c.notes || 'No general notes.'}</td>
-                    <td style={{ padding: '14px 16px', textAlign: 'center' }}>
+                    <td data-label="Client" style={{ padding: '14px 16px', fontWeight: '600', color: '#2c221e' }}>{c.fullName}</td>
+                    <td data-label="Email" style={{ padding: '14px 16px', color: '#6e5d53', fontSize: '0.88rem' }}>{c.email}</td>
+                    <td data-label="Phone" style={{ padding: '14px 16px', color: '#6e5d53', fontSize: '0.88rem' }}>{c.phone || '—'}</td>
+                    <td data-label="Notes" className="portal-cell-stack" style={{ padding: '14px 16px', color: '#5c4d44', fontSize: '0.85rem' }}>{c.notes || 'No general notes.'}</td>
+                    <td data-label="Action" className="portal-cell-actions" style={{ padding: '14px 16px', textAlign: 'center' }}>
                       <button
                         onClick={() => {
                           setRecordForm((prev) => ({ ...prev, customerEmail: c.email }));
@@ -930,14 +932,14 @@ const StaffDashboard = () => {
 
       {/* TAB 3: CLIENT ENQUIRIES */}
       {activeTab === 'enquiries' && (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ebdcd0', padding: '24px' }}>
+        <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ebdcd0', padding: 'clamp(14px, 3vw, 24px)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
             <div>
               <h2 style={{ fontSize: '1.25rem', color: '#2c221e', margin: 0, fontWeight: '700' }}>Client Enquiries Queue</h2>
               <p style={{ color: '#8c7b70', fontSize: '0.85rem', margin: '3px 0 0 0' }}>Manage patient inquiries submitted through the website.</p>
             </div>
 
-            <div style={{ display: 'flex', gap: '8px', backgroundColor: '#faf7f2', padding: '4px', borderRadius: '8px', border: '1px solid #ebdcd0' }}>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', backgroundColor: '#faf7f2', padding: '4px', borderRadius: '8px', border: '1px solid #ebdcd0', maxWidth: '100%' }}>
               <button
                 onClick={() => setEnquiryFilter('ACTIVE')}
                 style={{
@@ -980,7 +982,7 @@ const StaffDashboard = () => {
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '750px' }}>
+              <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '750px' }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid #ebdcd0', color: '#8c7b70', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     <th style={{ padding: '14px 16px' }}>Sender</th>
@@ -996,15 +998,17 @@ const StaffDashboard = () => {
                     const isRead = (e.status || '').toUpperCase() === 'READ';
                     return (
                       <tr key={e.id} style={{ borderBottom: '1px solid #ebdcd0', backgroundColor: isResolved ? '#fafafa' : isRead ? 'transparent' : 'rgba(217, 119, 6, 0.03)' }}>
-                        <td style={{ padding: '14px 16px', fontWeight: '600', color: '#2c221e' }}>{e.name}</td>
-                        <td style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#6e5d53' }}>
-                          <div>{e.email}</div>
-                          <div>{e.phone}</div>
+                        <td data-label="Sender" style={{ padding: '14px 16px', fontWeight: '600', color: '#2c221e' }}>{e.name}</td>
+                        <td data-label="Contact" style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#6e5d53' }}>
+                          <div>
+                            <div>{e.email}</div>
+                            <div>{e.phone}</div>
+                          </div>
                         </td>
-                        <td style={{ padding: '14px 16px', fontSize: '0.88rem', color: '#4a3b32', maxWidth: '300px' }}>
+                        <td data-label="Message" className="portal-cell-stack" style={{ padding: '14px 16px', fontSize: '0.88rem', color: '#4a3b32', maxWidth: '300px' }}>
                           {e.message}
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'center' }}>
+                        <td data-label="Status" style={{ padding: '14px 16px', textAlign: 'center' }}>
                           <span style={{
                             padding: '4px 10px',
                             borderRadius: '12px',
@@ -1018,8 +1022,8 @@ const StaffDashboard = () => {
                             {isResolved ? 'RESOLVED' : isRead ? 'READ' : 'UNREAD'}
                           </span>
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'center' }}>
-                          <div style={{ display: 'inline-flex', gap: '6px' }}>
+                        <td data-label="Actions" className="portal-cell-actions" style={{ padding: '14px 16px', textAlign: 'center' }}>
+                          <div style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap' }}>
                             {isResolved ? (
                               <button
                                 onClick={() => handleUpdateEnquiryStatus(e.id, 'UNREAD')}
@@ -1058,14 +1062,14 @@ const StaffDashboard = () => {
 
       {/* TAB 4: OPERATIONS QUEUE */}
       {activeTab === 'queue' && (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ebdcd0', overflowX: 'auto' }}>
+        <div className="portal-staff-table-card" style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ebdcd0', overflowX: 'auto' }}>
           {appointments.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '50px 20px', color: '#8c7b70' }}>
               <Calendar size={36} color="#c2b4a8" style={{ marginBottom: '10px' }} />
               <p style={{ margin: 0 }}>No active operational visits queued.</p>
             </div>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '750px' }}>
+            <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '750px' }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid #ebdcd0', color: '#8c7b70', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   <th style={{ padding: '14px 16px' }}>Client</th>
@@ -1078,17 +1082,19 @@ const StaffDashboard = () => {
               <tbody>
                 {appointments.map((a) => (
                   <tr key={a.id} style={{ borderBottom: '1px solid #ebdcd0' }}>
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ fontWeight: '600', color: '#2c221e' }}>{a.customerName || a.patientName}</div>
-                      <div style={{ fontSize: '0.8rem', color: '#8c7b70' }}>{a.customerEmail || a.email}</div>
+                    <td data-label="Client" style={{ padding: '14px 16px' }}>
+                      <div>
+                        <div style={{ fontWeight: '600', color: '#2c221e' }}>{a.customerName || a.patientName}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#8c7b70' }}>{a.customerEmail || a.email}</div>
+                      </div>
                     </td>
-                    <td style={{ padding: '14px 16px', fontWeight: '500', color: '#806657' }}>
+                    <td data-label="Service" style={{ padding: '14px 16px', fontWeight: '500', color: '#806657' }}>
                       {a.treatmentName}
                     </td>
-                    <td style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#6e5d53' }}>
+                    <td data-label="Schedule" style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#6e5d53' }}>
                       {a.appointmentDate ? String(a.appointmentDate).split('T')[0] : '—'} • {a.appointmentTime || '10:00'}
                     </td>
-                    <td style={{ padding: '14px 16px', textAlign: 'center' }}>
+                    <td data-label="Status" style={{ padding: '14px 16px', textAlign: 'center' }}>
                       <span style={{
                         padding: '4px 10px',
                         borderRadius: '12px',
@@ -1100,7 +1106,7 @@ const StaffDashboard = () => {
                         {a.status}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 16px', textAlign: 'center' }}>
+                    <td data-label="Update" style={{ padding: '14px 16px', textAlign: 'center' }}>
                       <select
                         value={a.status}
                         onChange={(e) => handleUpdateAppointmentStatus(a.id, e.target.value)}
@@ -1202,7 +1208,7 @@ const StaffDashboard = () => {
                 />
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
                 <button type="submit" disabled={recordSaving} className="btn-primary" style={{ flex: 1, padding: '12px', fontWeight: '600' }}>
                   {recordSaving ? 'Saving Record...' : 'Save & Notify Client'}
                 </button>
@@ -1271,7 +1277,7 @@ const StaffDashboard = () => {
                 />
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
                 <button type="submit" disabled={customerSaving} className="btn-primary" style={{ flex: 1, padding: '12px', fontWeight: '600' }}>
                   {customerSaving ? 'Creating Profile...' : 'Save Client Profile'}
                 </button>
@@ -1356,7 +1362,7 @@ const StaffDashboard = () => {
 
               {/* OTP Dispatch and Input Section */}
               <div style={{ backgroundColor: '#fdfbf9', padding: '14px', borderRadius: '10px', border: '1px dashed #d4c5b9', marginTop: '4px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                   <label style={{ fontSize: '0.82rem', fontWeight: '700', color: '#4a3b32', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <ShieldCheck size={15} color="#16a34a" /> 6-Digit Email OTP *
                   </label>
@@ -1404,7 +1410,7 @@ const StaffDashboard = () => {
                 </span>
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
                 <button
                   type="submit"
                   disabled={staffPasswordLoading}

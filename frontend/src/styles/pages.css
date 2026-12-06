@@ -554,6 +554,10 @@
 .site-main {
   padding: 40px 20px;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Home Editorial Hero Background */
@@ -1075,5 +1079,107 @@
   .client-auth-card input,
   .client-auth-card select {
     font-size: 16px !important;
+  }
+
+  .page-header {
+    padding: 36px 16px;
+    margin-bottom: 28px;
+  }
+
+  .page-header h1 {
+    font-size: clamp(1.75rem, 6vw, 2.2rem);
+  }
+
+  .page-header p {
+    font-size: 0.96rem;
+  }
+
+  .about-content {
+    flex-direction: column;
+    gap: 28px;
+    margin-bottom: 36px;
+  }
+
+  /* Responsive Mobile Card Tables for Owner & Staff Portals */
+  table.portal-responsive-table {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  table.portal-responsive-table thead {
+    display: none;
+  }
+
+  table.portal-responsive-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  table.portal-responsive-table tbody tr {
+    display: block;
+    border: 1px solid #ebdcd0 !important;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 6px rgba(44, 34, 30, 0.03);
+  }
+
+  table.portal-responsive-table tbody tr td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0 !important;
+    border-bottom: 1px dashed #f1ebe3;
+    text-align: right !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  table.portal-responsive-table tbody tr td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px !important;
+  }
+
+  table.portal-responsive-table tbody tr td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #8c7b70;
+    text-align: left;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  table.portal-responsive-table tbody tr td > * {
+    max-width: 100%;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  table.portal-responsive-table tbody tr td.portal-table-empty {
+    display: block !important;
+    text-align: center !important;
+    padding: 24px 12px !important;
+    border-bottom: none !important;
+  }
+
+  table.portal-responsive-table tbody tr td.portal-cell-stack,
+  table.portal-responsive-table tbody tr td.portal-cell-actions {
+    flex-direction: column;
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+
+  table.portal-responsive-table tbody tr td.portal-cell-actions > div {
+    justify-content: flex-start !important;
+    flex-wrap: wrap;
+  }
+
+  .portal-staff-table-card {
+    padding: 12px;
   }
 }

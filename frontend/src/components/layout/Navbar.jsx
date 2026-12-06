@@ -74,11 +74,11 @@ const Navbar = () => {
                             transform: 'translateZ(0)'
                         }}
                     />
-                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0 }}>
                         <span style={{
-                            fontSize: '1.4rem',
+                            fontSize: 'clamp(1.08rem, 3.8vw, 1.4rem)',
                             fontWeight: '700',
-                            letterSpacing: '2.5px',
+                            letterSpacing: 'clamp(1.2px, 0.45vw, 2.5px)',
                             color: 'var(--color-primary, #806657)',
                             lineHeight: '1.1',
                             fontFamily: 'var(--font-heading, serif)',
@@ -87,9 +87,9 @@ const Navbar = () => {
                             Derma Aline
                         </span>
                         <span style={{
-                            fontSize: '0.62rem',
+                            fontSize: 'clamp(0.55rem, 1.8vw, 0.62rem)',
                             fontWeight: '600',
-                            letterSpacing: '5px',
+                            letterSpacing: 'clamp(2.5px, 0.9vw, 5px)',
                             color: 'var(--color-primary, #806657)',
                             opacity: '0.85',
                             lineHeight: '1',

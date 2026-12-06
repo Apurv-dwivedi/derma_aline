@@ -59,7 +59,7 @@ const Profile = () => {
 
       <div style={{ display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
         {/* Sidebar: Profile Summary */}
-        <div style={{ flex: '1', minWidth: '280px', maxWidth: '350px', backgroundColor: 'var(--bg-white)', padding: '30px', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)', border: '1px solid var(--border-light)', alignSelf: 'flex-start' }}>
+        <div style={{ flex: '1 1 260px', minWidth: 'min(100%, 260px)', width: '100%', backgroundColor: 'var(--bg-white)', padding: 'clamp(18px, 3vw, 30px)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)', border: '1px solid var(--border-light)', alignSelf: 'flex-start' }}>
           <div style={{ textAlign: 'center', marginBottom: '20px' }}>
             <div style={{ width: '80px', height: '80px', backgroundColor: 'var(--color-accent)', color: '#fff', borderRadius: '50%', display: 'flex', justifyContent: 'center', alignItems: 'center', margin: '0 auto 15px auto' }}>
               <User size={40} />
@@ -74,8 +74,8 @@ const Profile = () => {
         </div>
 
         {/* Main Content: Appointment History */}
-        <div style={{ flex: '2', minWidth: '300px', backgroundColor: 'var(--bg-white)', padding: '30px', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)', border: '1px solid var(--border-light)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
+        <div style={{ flex: '2 1 300px', minWidth: 'min(100%, 300px)', width: '100%', backgroundColor: 'var(--bg-white)', padding: 'clamp(18px, 3vw, 30px)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-soft)', border: '1px solid var(--border-light)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '25px' }}>
             <h2 style={{ fontSize: '1.4rem', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
               <Clock size={24} color="var(--color-accent)" /> My Appointment History
             </h2>

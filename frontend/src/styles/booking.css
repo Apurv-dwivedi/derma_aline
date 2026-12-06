@@ -66,3 +66,23 @@
   font-weight: 500;
   border: 1px solid #c3e6cb;
 }
+
+@media (max-width: 768px) {
+  .booking-wrapper {
+    margin: 14px auto;
+    padding: 22px 16px;
+  }
+
+  .booking-header h1 {
+    font-size: 1.65rem;
+  }
+
+  .booking-header p {
+    font-size: 0.92rem;
+  }
+
+  .form-input,
+  .form-select {
+    font-size: 16px;
+  }
+}

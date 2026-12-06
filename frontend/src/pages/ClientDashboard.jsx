@@ -1237,11 +1237,11 @@ const ClientDashboard = () => {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {treatments.map((tr) => (
-                <div key={tr.id} style={{ border: '1px solid #ebdcd0', borderRadius: '12px', padding: '24px', backgroundColor: '#ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                <div key={tr.id} style={{ border: '1px solid #ebdcd0', borderRadius: '12px', padding: 'clamp(14px, 3vw, 24px)', backgroundColor: '#ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
                     <div>
                       <h3 style={{ fontSize: '1.25rem', color: '#2c221e', margin: '0 0 4px 0', fontWeight: '600' }}>{tr.treatmentName}</h3>
-                      <div style={{ fontSize: '0.85rem', color: '#8c7b70', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div style={{ fontSize: '0.85rem', color: '#8c7b70', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 12px' }}>
                         <span>Session Date: {new Date(tr.treatmentDate).toLocaleDateString()}</span>
                         <span>•</span>
                         <span>Practitioner: {tr.practitionerName || 'Clinic Staff'}</span>
@@ -1316,8 +1316,9 @@ const ClientDashboard = () => {
           <div style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '24px',
-            padding: '20px 24px',
+            flexWrap: 'wrap',
+            gap: '18px 24px',
+            padding: 'clamp(16px, 3vw, 24px)',
             backgroundColor: '#faf7f2',
             borderRadius: '12px',
             border: '1px solid #ebdcd0',
@@ -1445,7 +1446,7 @@ const ClientDashboard = () => {
                 <span style={{ fontSize: '0.78rem', color: '#8c7b70', marginTop: '4px', display: 'block' }}>Email changes require clinical identity re-verification.</span>
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '8px', flexWrap: 'wrap' }}>
                 <button
                   type="submit"
                   disabled={profileSaving}

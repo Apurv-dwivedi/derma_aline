@@ -152,7 +152,7 @@
 .treatment-search-box {
   position: relative;
   flex: 1;
-  min-width: 280px;
+  min-width: min(100%, 280px);
 }
 
 .treatment-search-box input {

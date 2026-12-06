@@ -110,7 +110,7 @@ const Home = () => {
       {/* Clinical Excellence Pillars */}
       <div style={{ 
         display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', 
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', 
         gap: '20px', 
         marginBottom: '60px' 
       }}>
@@ -182,7 +182,7 @@ const Home = () => {
       {/* Signature Treatments Spotlight */}
       <div style={{ marginBottom: '60px' }}>
         <div style={{ textAlign: 'center', marginBottom: '35px' }}>
-          <h2 style={{ fontSize: '2.2rem', color: 'var(--color-primary, #5a4638)', fontFamily: 'var(--font-heading, serif)', marginBottom: '10px' }}>
+          <h2 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.2rem)', color: 'var(--color-primary, #5a4638)', fontFamily: 'var(--font-heading, serif)', marginBottom: '10px' }}>
             Signature Treatments
           </h2>
           <p style={{ color: '#7c6a5d', fontSize: '1rem', maxWidth: '600px', margin: '0 auto' }}>
@@ -192,7 +192,7 @@ const Home = () => {
 
         <div style={{ 
           display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', 
           gap: '20px' 
         }}>
           <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e6ded5', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -275,7 +275,7 @@ const Home = () => {
 
       {/* Visit Our Clinic Section with Real Google Map & Contact Details */}
       <div style={{ marginBottom: '60px' }}>
-        <h2 style={{ fontSize: '2.2rem', color: 'var(--color-primary, #5a4638)', fontFamily: 'var(--font-heading, serif)', textAlign: 'center', marginBottom: '30px' }}>
+        <h2 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.2rem)', color: 'var(--color-primary, #5a4638)', fontFamily: 'var(--font-heading, serif)', textAlign: 'center', marginBottom: '30px' }}>
           Visit Our Clinic
         </h2>
         

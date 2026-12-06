@@ -9,29 +9,30 @@ const Footer = () => {
         <div className="footer-container">
           
           <div className="footer-brand">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '20px', flexWrap: 'wrap' }}>
               <img 
                 src="/logo.webp" 
                 alt="Derma Aline Logo" 
                 loading="lazy"
                 decoding="async"
                 style={{ 
-                  width: '72px', 
-                  height: '72px', 
+                  width: '64px', 
+                  height: '64px', 
                   objectFit: 'cover',
                   objectPosition: 'top', 
                   borderRadius: '50%', 
                   border: '2px solid var(--color-secondary)',
                   imageRendering: 'crisp-edges',
                   backfaceVisibility: 'hidden',
-                  transform: 'translateZ(0)'
+                  transform: 'translateZ(0)',
+                  flexShrink: 0
                 }} 
               />
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <span style={{ fontSize: '1.75rem', fontWeight: '700', letterSpacing: '2.5px', color: 'var(--color-secondary)', lineHeight: '1.1', fontFamily: 'var(--font-heading)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0 }}>
+                <span style={{ fontSize: 'clamp(1.3rem, 5vw, 1.75rem)', fontWeight: '700', letterSpacing: '2px', color: 'var(--color-secondary)', lineHeight: '1.1', fontFamily: 'var(--font-heading)' }}>
                   DERMA ALINE
                 </span>
-                <span style={{ fontSize: '0.75rem', fontWeight: '500', letterSpacing: '5.5px', color: 'var(--color-secondary)', opacity: 0.8, lineHeight: '1', paddingLeft: '2px', marginTop: '2px' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: '500', letterSpacing: '4px', color: 'var(--color-secondary)', opacity: 0.8, lineHeight: '1', paddingLeft: '2px', marginTop: '2px' }}>
                   AESTHÉTICS
                 </span>
               </div>

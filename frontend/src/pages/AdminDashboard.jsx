@@ -975,21 +975,21 @@ const AdminDashboard = () => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
             <h2 style={{ fontSize: '1.4rem', color: 'var(--color-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>Live Patient Appointments</h2>
             
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <div style={{ position: 'relative' }}>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', flex: '1 1 280px' }}>
+              <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0 }}>
                 <Search size={18} style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--text-light)' }} />
                 <input 
                   type="text" 
                   placeholder="Search patient or treatment..." 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  style={{ padding: '8px 12px 8px 35px', borderRadius: '8px', border: '1px solid var(--border-light)', outline: 'none' }}
+                  style={{ width: '100%', padding: '8px 12px 8px 35px', borderRadius: '8px', border: '1px solid var(--border-light)', outline: 'none' }}
                 />
               </div>
               <select 
                 value={statusFilter} 
                 onChange={(e) => setStatusFilter(e.target.value)}
-                style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-light)', outline: 'none' }}
+                style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-light)', outline: 'none', flex: '1 1 160px', maxWidth: '100%' }}
               >
                 <option value="ALL">All Statuses</option>
                 <option value="ACTIVE">Active (Pending & Confirmed)</option>
@@ -1003,7 +1003,7 @@ const AdminDashboard = () => {
           </div>
           
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '900px' }}>
+            <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '900px' }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid var(--border-light)', color: 'var(--text-light)', fontSize: '0.9rem' }}>
                   <th style={{ padding: '12px' }}>Patient Details</th>
@@ -1015,19 +1015,19 @@ const AdminDashboard = () => {
               </thead>
               <tbody>
                 {filteredAppointments.length === 0 ? (
-                  <tr><td colSpan="5" style={{ textAlign: 'center', padding: '30px' }}>No appointments match your filters.</td></tr>
+                  <tr><td colSpan="5" className="portal-table-empty" style={{ textAlign: 'center', padding: '30px' }}>No appointments match your filters.</td></tr>
                 ) : (
                   filteredAppointments.map((appt) => (
                     <tr key={appt.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                       {editingId === appt.id ? (
                         <>
-                          <td style={{ padding: '12px' }}><input type="text" value={editForm.patientName} onChange={(e) => setEditForm({...editForm, patientName: e.target.value})} style={{ padding: '6px', width: '100%' }} /></td>
-                          <td style={{ padding: '12px' }}><input type="text" value={editForm.treatmentName} onChange={(e) => setEditForm({...editForm, treatmentName: e.target.value})} style={{ padding: '6px', width: '100%' }} /></td>
-                          <td style={{ padding: '12px' }}>
+                          <td data-label="Patient" className="portal-cell-stack" style={{ padding: '12px' }}><input type="text" value={editForm.patientName} onChange={(e) => setEditForm({...editForm, patientName: e.target.value})} style={{ padding: '6px', width: '100%' }} /></td>
+                          <td data-label="Treatment" className="portal-cell-stack" style={{ padding: '12px' }}><input type="text" value={editForm.treatmentName} onChange={(e) => setEditForm({...editForm, treatmentName: e.target.value})} style={{ padding: '6px', width: '100%' }} /></td>
+                          <td data-label="Schedule" className="portal-cell-stack" style={{ padding: '12px' }}>
                             <input type="date" value={editForm.appointmentDate} onChange={(e) => setEditForm({...editForm, appointmentDate: e.target.value})} style={{ padding: '6px', width: '100%', marginBottom: '5px' }} />
                             <input type="time" value={editForm.appointmentTime} onChange={(e) => setEditForm({...editForm, appointmentTime: e.target.value})} style={{ padding: '6px', width: '100%' }} />
                           </td>
-                          <td style={{ padding: '12px' }}>
+                          <td data-label="Status" className="portal-cell-stack" style={{ padding: '12px' }}>
                             <select value={editForm.status} onChange={(e) => setEditForm({...editForm, status: e.target.value})} style={{ padding: '6px', width: '100%' }}>
                               <option value="PENDING">Pending</option>
                               <option value="CONFIRMED">Confirmed</option>
@@ -1036,21 +1036,25 @@ const AdminDashboard = () => {
                               <option value="REJECTED">Rejected</option>
                             </select>
                           </td>
-                          <td style={{ padding: '12px', textAlign: 'center' }}>
-                            <button onClick={() => handleSaveEdit(appt.id)} style={{ backgroundColor: '#28a745', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', marginRight: '5px' }}><Save size={16} /></button>
-                            <button onClick={() => setEditingId(null)} style={{ backgroundColor: '#6c757d', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer' }}><X size={16} /></button>
+                          <td data-label="Actions" className="portal-cell-actions" style={{ padding: '12px', textAlign: 'center' }}>
+                            <div style={{ display: 'inline-flex', gap: '8px', flexWrap: 'wrap' }}>
+                              <button onClick={() => handleSaveEdit(appt.id)} style={{ backgroundColor: '#28a745', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer' }}><Save size={16} /></button>
+                              <button onClick={() => setEditingId(null)} style={{ backgroundColor: '#6c757d', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer' }}><X size={16} /></button>
+                            </div>
                           </td>
                         </>
                       ) : (
                         <>
-                          <td style={{ padding: '15px 12px' }}>
-                            <div style={{ fontWeight: '600', color: 'var(--color-primary)' }}>{appt.customerName || appt.patientName}</div>
-                            {(appt.customerEmail || appt.email) && <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}><Mail size={12}/> {appt.customerEmail || appt.email}</div>}
-                            {(appt.customerPhone || appt.phone) && <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}><Phone size={12}/> {appt.customerPhone || appt.phone}</div>}
+                          <td data-label="Patient" style={{ padding: '15px 12px' }}>
+                            <div>
+                              <div style={{ fontWeight: '600', color: 'var(--color-primary)' }}>{appt.customerName || appt.patientName}</div>
+                              {(appt.customerEmail || appt.email) && <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', flexWrap: 'wrap' }}><Mail size={12}/> {appt.customerEmail || appt.email}</div>}
+                              {(appt.customerPhone || appt.phone) && <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}><Phone size={12}/> {appt.customerPhone || appt.phone}</div>}
+                            </div>
                           </td>
-                          <td style={{ padding: '15px 12px' }}>{appt.treatmentName}</td>
-                          <td style={{ padding: '15px 12px', color: 'var(--text-light)' }}>{appt.appointmentDate ? String(appt.appointmentDate).split('T')[0] : '—'}<br/><span style={{ fontSize: '0.9rem' }}>{appt.appointmentTime}</span></td>
-                          <td style={{ padding: '15px 12px' }}>
+                          <td data-label="Treatment" style={{ padding: '15px 12px' }}>{appt.treatmentName}</td>
+                          <td data-label="Date & Time" style={{ padding: '15px 12px', color: 'var(--text-light)' }}><span>{appt.appointmentDate ? String(appt.appointmentDate).split('T')[0] : '—'}<br/><span style={{ fontSize: '0.9rem' }}>{appt.appointmentTime}</span></span></td>
+                          <td data-label="Status" style={{ padding: '15px 12px' }}>
                             <select
                               value={appt.status || 'PENDING'}
                               onChange={(e) => handleQuickStatusChange(appt.id, e.target.value)}
@@ -1074,9 +1078,11 @@ const AdminDashboard = () => {
                               <option value="REJECTED">REJECTED</option>
                             </select>
                           </td>
-                          <td style={{ padding: '15px 12px', textAlign: 'center' }}>
-                            <button onClick={() => handleEditClick(appt)} className="btn-primary" style={{ padding: '6px 14px', fontSize: '0.8rem', marginRight: '8px' }}><Edit2 size={14} style={{ marginRight: '4px', verticalAlign: 'middle' }} /> Update</button>
-                            <button onClick={() => handleDeleteAppointment(appt.id)} style={{ backgroundColor: '#dc3545', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer' }}><Trash2 size={14} /></button>
+                          <td data-label="Actions" className="portal-cell-actions" style={{ padding: '15px 12px', textAlign: 'center' }}>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              <button onClick={() => handleEditClick(appt)} className="btn-primary" style={{ padding: '6px 14px', fontSize: '0.8rem' }}><Edit2 size={14} style={{ marginRight: '4px', verticalAlign: 'middle' }} /> Update</button>
+                              <button onClick={() => handleDeleteAppointment(appt.id)} style={{ backgroundColor: '#dc3545', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer' }}><Trash2 size={14} /></button>
+                            </div>
                           </td>
                         </>
                       )}
@@ -1098,15 +1104,15 @@ const AdminDashboard = () => {
               <p style={{ color: 'var(--text-light)', fontSize: '0.85rem', margin: '4px 0 0 0' }}>Centralized directory of clinic patients and their clinical treatments.</p>
             </div>
             
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ position: 'relative' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flex: '1 1 280px' }}>
+              <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0 }}>
                 <Search size={18} style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--text-light)' }} />
                 <input 
                   type="text" 
                   placeholder="Search clients..." 
                   value={clientSearchTerm}
                   onChange={(e) => setClientSearchTerm(e.target.value)}
-                  style={{ padding: '8px 12px 8px 35px', borderRadius: '8px', border: '1px solid var(--border-light)', outline: 'none' }}
+                  style={{ width: '100%', padding: '8px 12px 8px 35px', borderRadius: '8px', border: '1px solid var(--border-light)', outline: 'none' }}
                 />
               </div>
 
@@ -1143,7 +1149,7 @@ const AdminDashboard = () => {
           </div>
 
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '750px' }}>
+            <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '750px' }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid var(--border-light)', color: 'var(--text-light)', fontSize: '0.88rem' }}>
                   <th style={{ padding: '12px' }}>Client</th>
@@ -1155,20 +1161,20 @@ const AdminDashboard = () => {
               </thead>
               <tbody>
                 {filteredClients.length === 0 ? (
-                  <tr><td colSpan="5" style={{ textAlign: 'center', padding: '30px' }}>No clients found.</td></tr>
+                  <tr><td colSpan="5" className="portal-table-empty" style={{ textAlign: 'center', padding: '30px' }}>No clients found.</td></tr>
                 ) : (
                   filteredClients.map((c) => (
                     <tr key={c.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                      <td style={{ padding: '14px 12px', fontWeight: '600', color: 'var(--color-primary)' }}>{c.fullName}</td>
-                      <td style={{ padding: '14px 12px', color: 'var(--text-light)', fontSize: '0.88rem' }}>{c.email}</td>
-                      <td style={{ padding: '14px 12px', color: 'var(--text-light)', fontSize: '0.88rem' }}>{c.phone || '—'}</td>
-                      <td style={{ padding: '14px 12px', textAlign: 'center' }}>
+                      <td data-label="Client" style={{ padding: '14px 12px', fontWeight: '600', color: 'var(--color-primary)' }}>{c.fullName}</td>
+                      <td data-label="Email" style={{ padding: '14px 12px', color: 'var(--text-light)', fontSize: '0.88rem' }}>{c.email}</td>
+                      <td data-label="Phone" style={{ padding: '14px 12px', color: 'var(--text-light)', fontSize: '0.88rem' }}>{c.phone || '—'}</td>
+                      <td data-label="Sessions" style={{ padding: '14px 12px', textAlign: 'center' }}>
                         <span style={{ backgroundColor: '#f1f5f9', color: '#334155', padding: '4px 10px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: '700' }}>
                           {c.treatmentCount || 0} treatments
                         </span>
                       </td>
-                      <td style={{ padding: '14px 12px', textAlign: 'center' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      <td data-label="Actions" className="portal-cell-actions" style={{ padding: '14px 12px', textAlign: 'center' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           <button
                             type="button"
                             onClick={() => handleViewClientDetails(c.id)}
@@ -1211,7 +1217,7 @@ const AdminDashboard = () => {
             </p>
 
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
+              <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--border-light)', color: 'var(--text-light)', fontSize: '0.9rem' }}>
                     <th style={{ padding: '12px' }}>Treatment Service Name</th>
@@ -1226,14 +1232,14 @@ const AdminDashboard = () => {
                       const percentage = Math.round((count / total) * 100);
                       return (
                         <tr key={name} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                          <td style={{ padding: '14px 12px', fontWeight: '600', color: 'var(--color-primary)' }}>{name}</td>
-                          <td style={{ padding: '14px 12px', textAlign: 'center', fontWeight: '700' }}>{count}</td>
-                          <td style={{ padding: '14px 12px', textAlign: 'right', color: 'var(--text-light)' }}>{percentage}%</td>
+                          <td data-label="Treatment" style={{ padding: '14px 12px', fontWeight: '600', color: 'var(--color-primary)' }}>{name}</td>
+                          <td data-label="Sessions" style={{ padding: '14px 12px', textAlign: 'center', fontWeight: '700' }}>{count}</td>
+                          <td data-label="Share" style={{ padding: '14px 12px', textAlign: 'right', color: 'var(--text-light)' }}>{percentage}%</td>
                         </tr>
                       );
                     })
                   ) : (
-                    <tr><td colSpan="3" style={{ textAlign: 'center', padding: '25px', color: 'var(--text-light)' }}>No treatment records logged yet.</td></tr>
+                    <tr><td colSpan="3" className="portal-table-empty" style={{ textAlign: 'center', padding: '25px', color: 'var(--text-light)' }}>No treatment records logged yet.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -1245,8 +1251,8 @@ const AdminDashboard = () => {
       {/* TAB 4: STAFF MANAGEMENT */}
       {activeTab === 'staff' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
-          <div style={{ backgroundColor: '#f8f9fa', padding: '18px 24px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <Shield size={28} color="var(--color-primary)" />
+          <div style={{ backgroundColor: '#f8f9fa', padding: '16px 18px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+            <Shield size={24} color="var(--color-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div style={{ fontSize: '0.9rem', color: 'var(--text-main)', lineHeight: '1.5' }}>
               <strong>Generalist Staff Working Model:</strong> Authorized staff operate across the general clinic workspace (`/staff`). They can record clinical treatment sessions and answer inquiries, but have <strong>no access</strong> to owner settings or unauthorized patient medical data.
             </div>
@@ -1349,7 +1355,7 @@ const AdminDashboard = () => {
             </div>
             
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '700px' }}>
+              <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '700px' }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--border-light)', color: 'var(--text-light)', fontSize: '0.9rem' }}>
                     <th style={{ padding: '12px' }}>Staff Worker</th>
@@ -1362,23 +1368,23 @@ const AdminDashboard = () => {
                 <tbody>
                   {staffMembers.length === 0 ? (
                     <tr>
-                      <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: 'var(--text-light)' }}>
+                      <td colSpan="5" className="portal-table-empty" style={{ textAlign: 'center', padding: '30px', color: 'var(--text-light)' }}>
                         No staff accounts invited yet. Use the form above to invite team members.
                       </td>
                     </tr>
                   ) : (
                     staffMembers.map((staff) => (
                       <tr key={staff.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                        <td style={{ padding: '14px 12px', fontWeight: '600', color: 'var(--color-primary)' }}>
+                        <td data-label="Staff Worker" style={{ padding: '14px 12px', fontWeight: '600', color: 'var(--color-primary)' }}>
                           {staff.fullName || 'Clinic Staff'}
                         </td>
-                        <td style={{ padding: '14px 12px', color: 'var(--text-light)', fontSize: '0.9rem' }}>
+                        <td data-label="Email" style={{ padding: '14px 12px', color: 'var(--text-light)', fontSize: '0.9rem' }}>
                           {staff.email}
                         </td>
-                        <td style={{ padding: '14px 12px', color: 'var(--text-light)', fontSize: '0.9rem' }}>
+                        <td data-label="Phone" style={{ padding: '14px 12px', color: 'var(--text-light)', fontSize: '0.9rem' }}>
                           {staff.phone || '—'}
                         </td>
-                        <td style={{ padding: '14px 12px' }}>
+                        <td data-label="Status" style={{ padding: '14px 12px' }}>
                           <span style={{ 
                             padding: '4px 10px', borderRadius: '15px', fontSize: '0.75rem', fontWeight: '700', 
                             backgroundColor: staff.status === 'ACTIVE' ? '#d4edda' : (staff.status === 'PENDING_VERIFICATION' ? '#fef3c7' : '#f8d7da'), 
@@ -1387,7 +1393,7 @@ const AdminDashboard = () => {
                             {staff.status === 'PENDING_VERIFICATION' ? 'AWAITING ACTIVATION' : (staff.status || 'ACTIVE')}
                           </span>
                         </td>
-                        <td style={{ padding: '14px 12px', textAlign: 'center' }}>
+                        <td data-label="Actions" className="portal-cell-actions" style={{ padding: '14px 12px', textAlign: 'center' }}>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
                             <button
                               type="button"
@@ -1464,7 +1470,7 @@ const AdminDashboard = () => {
               <p style={{ color: 'var(--text-light)', fontSize: '0.85rem', margin: '4px 0 0 0' }}>Review and resolve patient enquiries submitted through the clinic contact form.</p>
             </div>
             
-            <div style={{ display: 'flex', gap: '8px', backgroundColor: '#faf7f2', padding: '4px', borderRadius: '8px', border: '1px solid var(--border-light)' }}>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', backgroundColor: '#faf7f2', padding: '4px', borderRadius: '8px', border: '1px solid var(--border-light)', maxWidth: '100%' }}>
               <button
                 onClick={() => setMessageFilter('ACTIVE')}
                 style={{
@@ -1515,7 +1521,7 @@ const AdminDashboard = () => {
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '700px' }}>
+              <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '700px' }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--border-light)', color: 'var(--text-light)', fontSize: '0.9rem' }}>
                     <th style={{ padding: '12px' }}>Sender Name</th>
@@ -1531,13 +1537,15 @@ const AdminDashboard = () => {
                     const isRead = (msg.status || '').toUpperCase() === 'READ';
                     return (
                       <tr key={msg.id} style={{ borderBottom: '1px solid var(--border-light)', backgroundColor: isResolved ? '#fafafa' : isRead ? 'transparent' : 'rgba(217, 119, 6, 0.03)' }}>
-                        <td style={{ padding: '15px 12px', fontWeight: '600', color: 'var(--color-primary)' }}>{msg.name}</td>
-                        <td style={{ padding: '15px 12px', color: 'var(--text-light)', fontSize: '0.9rem' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}><Mail size={14} /> {msg.email}</div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Phone size={14} /> {msg.phone}</div>
+                        <td data-label="Sender" style={{ padding: '15px 12px', fontWeight: '600', color: 'var(--color-primary)' }}>{msg.name}</td>
+                        <td data-label="Contact" style={{ padding: '15px 12px', color: 'var(--text-light)', fontSize: '0.9rem' }}>
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}><Mail size={14} style={{ flexShrink: 0 }} /> {msg.email}</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Phone size={14} style={{ flexShrink: 0 }} /> {msg.phone}</div>
+                          </div>
                         </td>
-                        <td style={{ padding: '15px 12px', maxWidth: '300px', wordBreak: 'break-word', fontSize: '0.92rem' }}>{msg.message}</td>
-                        <td style={{ padding: '15px 12px', textAlign: 'center' }}>
+                        <td data-label="Message" className="portal-cell-stack" style={{ padding: '15px 12px', maxWidth: '300px', wordBreak: 'break-word', fontSize: '0.92rem' }}>{msg.message}</td>
+                        <td data-label="Status" style={{ padding: '15px 12px', textAlign: 'center' }}>
                           <span style={{
                             padding: '4px 10px',
                             borderRadius: '12px',
@@ -1550,8 +1558,8 @@ const AdminDashboard = () => {
                             {isResolved ? 'RESOLVED' : isRead ? 'READ' : 'UNREAD'}
                           </span>
                         </td>
-                        <td style={{ padding: '15px 12px', textAlign: 'center' }}>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        <td data-label="Actions" className="portal-cell-actions" style={{ padding: '15px 12px', textAlign: 'center' }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             {isResolved ? (
                               <button 
                                 onClick={() => handleReopenMessage(msg.id)} 
@@ -1783,7 +1791,7 @@ const AdminDashboard = () => {
             <select
               value={treatmentCategoryFilter}
               onChange={(e) => setTreatmentCategoryFilter(e.target.value)}
-              style={{ padding: '9px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', outline: 'none', fontSize: '0.85rem', backgroundColor: '#fff', color: '#2c221e', fontWeight: '500' }}
+              style={{ padding: '9px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', outline: 'none', fontSize: '0.85rem', backgroundColor: '#fff', color: '#2c221e', fontWeight: '500', flex: '1 1 180px', maxWidth: '100%' }}
             >
               <option value="all">All Categories ({treatmentsList.length})</option>
               {TREATMENT_CATEGORIES.filter(c => c.id !== 'all').map(c => (
@@ -1804,7 +1812,7 @@ const AdminDashboard = () => {
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <table className="portal-responsive-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--border-light)', color: 'var(--text-light)', fontSize: '0.85rem' }}>
                     <th style={{ padding: '12px 14px' }}>Photo</th>
@@ -1826,7 +1834,7 @@ const AdminDashboard = () => {
                     })
                     .map((tr) => (
                     <tr key={tr.id || tr.name} style={{ borderBottom: '1px solid var(--border-light)', fontSize: '0.9rem' }}>
-                      <td style={{ padding: '12px 14px' }}>
+                      <td data-label="Photo" style={{ padding: '12px 14px' }}>
                         <img 
                           src={tr.imageUrl || '/clinic-interior.webp'} 
                           alt={tr.name} 
@@ -1843,19 +1851,19 @@ const AdminDashboard = () => {
                           style={{ width: '44px', height: '44px', borderRadius: '8px', objectFit: 'cover', border: '1px solid #ebdcd0', display: 'block' }} 
                         />
                       </td>
-                      <td style={{ padding: '14px', fontWeight: '600', color: 'var(--color-primary)' }}>
+                      <td data-label="Treatment" style={{ padding: '14px', fontWeight: '600', color: 'var(--color-primary)' }}>
                         {tr.name}
                       </td>
-                      <td style={{ padding: '14px', color: 'var(--text-light)', fontSize: '0.85rem' }}>
+                      <td data-label="Category" style={{ padding: '14px', color: 'var(--text-light)', fontSize: '0.85rem' }}>
                         {tr.category || 'Clinical Treatment'}
                       </td>
-                      <td style={{ padding: '14px', color: '#2c221e', fontWeight: '600' }}>
+                      <td data-label="Price" style={{ padding: '14px', color: '#2c221e', fontWeight: '600' }}>
                         {tr.price ? (typeof tr.price === 'number' ? `₹${tr.price.toLocaleString('en-IN')}` : `₹${tr.price}`) : 'Consultation'}
                       </td>
-                      <td style={{ padding: '14px', color: 'var(--text-light)', fontSize: '0.85rem' }}>
+                      <td data-label="Duration" style={{ padding: '14px', color: 'var(--text-light)', fontSize: '0.85rem' }}>
                         {tr.durationMinutes ? `${tr.durationMinutes} mins` : '45 mins'}
                       </td>
-                      <td style={{ padding: '14px' }}>
+                      <td data-label="Status" style={{ padding: '14px' }}>
                         <span style={{
                           padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: '700',
                           backgroundColor: tr.active ? '#d4edda' : '#f8d7da',
@@ -1864,8 +1872,8 @@ const AdminDashboard = () => {
                           {tr.active ? 'ACTIVE' : 'INACTIVE'}
                         </span>
                       </td>
-                      <td style={{ padding: '14px', textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <td data-label="Actions" className="portal-cell-actions" style={{ padding: '14px', textAlign: 'right' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                           <button
                             type="button"
                             onClick={() => handleToggleTreatmentActive(tr)}
@@ -1951,7 +1959,7 @@ const AdminDashboard = () => {
                   accept="image/*"
                   style={{ display: 'none' }}
                 />
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
                   <div 
                     onClick={() => treatmentPhotoInputRef.current?.click()}
                     style={{
@@ -1985,7 +1993,7 @@ const AdminDashboard = () => {
                   </div>
 
                   <div style={{ flex: 1 }}>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                       <button
                         type="button"
                         onClick={() => treatmentPhotoInputRef.current?.click()}
@@ -2103,7 +2111,7 @@ const AdminDashboard = () => {
                 </label>
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
                 <button
                   type="submit"
                   disabled={treatmentSaving}
