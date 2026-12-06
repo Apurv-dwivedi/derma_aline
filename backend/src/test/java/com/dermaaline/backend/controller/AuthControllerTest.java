@@ -802,4 +802,84 @@ public class AuthControllerTest {
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.success").value(false));
     }
+
+    @Test
+    void testInternalForgotPasswordIsNonEnumeratingAndDispatchesOnlyForActiveInternalUsers() throws Exception {
+        User customer = new User();
+        customer.setEmail("client@example.com");
+        customer.setRole(User.Role.CUSTOMER);
+        customer.setStatus(User.AccountStatus.ACTIVE);
+
+        User owner = new User();
+        owner.setId(1L);
+        owner.setEmail("owner@dermaaline.com");
+        owner.setFullName("Clinic Owner");
+        owner.setRole(User.Role.SUPER_ADMIN);
+        owner.setStatus(User.AccountStatus.ACTIVE);
+
+        when(userRepository.findByEmail("unknown@dermaaline.com")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("client@example.com")).thenReturn(Optional.of(customer));
+        when(userRepository.findByEmail("owner@dermaaline.com")).thenReturn(Optional.of(owner));
+        when(otpService.generateAndSendPasswordResetOtp("owner@dermaaline.com", "Clinic Owner")).thenReturn(true);
+
+        mockMvc.perform(post("/api/auth/internal-forgot-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("email", "unknown@dermaaline.com"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        mockMvc.perform(post("/api/auth/internal-forgot-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("email", "client@example.com"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        verify(otpService, never()).generateAndSendPasswordResetOtp(anyString(), anyString());
+
+        mockMvc.perform(post("/api/auth/internal-forgot-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("email", "owner@dermaaline.com"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        verify(otpService, times(1)).generateAndSendPasswordResetOtp("owner@dermaaline.com", "Clinic Owner");
+    }
+
+    @Test
+    void testInternalResetPasswordEnforcesPolicyOtpAndRevokesSessions() throws Exception {
+        User owner = new User();
+        owner.setId(1L);
+        owner.setEmail("owner@dermaaline.com");
+        owner.setRole(User.Role.SUPER_ADMIN);
+        owner.setStatus(User.AccountStatus.ACTIVE);
+        owner.setTokenVersion(3L);
+
+        when(userRepository.findByEmail("owner@dermaaline.com")).thenReturn(Optional.of(owner));
+        when(otpService.verifyOtpForPurpose("owner@dermaaline.com", "654321", OtpService.PURPOSE_PASSWORD_RESET)).thenReturn(true);
+        when(passwordEncoder.encode("StrongOwnerPass2026")).thenReturn("encodedStrongHash");
+
+        // Reject < 10 char password
+        mockMvc.perform(post("/api/auth/internal-reset-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                        "email", "owner@dermaaline.com",
+                        "otp", "654321",
+                        "newPassword", "short123"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+
+        // Succeed with valid OTP & strong password
+        mockMvc.perform(post("/api/auth/internal-reset-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                        "email", "owner@dermaaline.com",
+                        "otp", "654321",
+                        "newPassword", "StrongOwnerPass2026"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        assertEquals(4L, owner.getTokenVersion());
+        verify(userRepository, times(1)).save(owner);
+        verify(auditLogService, times(1)).record(eq("INTERNAL_PASSWORD_RESET_OTP"), eq("owner@dermaaline.com"), anyString(), anyString(), anyString(), anyString());
+    }
 }

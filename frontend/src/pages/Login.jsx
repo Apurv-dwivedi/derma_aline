@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Lock, Mail, AlertCircle, Shield } from 'lucide-react';
+import { Lock, Mail, AlertCircle, Shield, CheckCircle2, KeyRound, ArrowLeft } from 'lucide-react';
 import API from '../services/api';
 import '../styles/pages.css';
 
@@ -8,7 +8,15 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const [forgotMode, setForgotMode] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -55,6 +63,68 @@ const Login = () => {
     } catch (err) {
       console.error("Internal login failed:", err);
       setError(err.response?.data?.message || 'Invalid credentials or access restricted.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRequestInternalOtp = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!email.trim()) {
+      setError('Please enter your registered Staff or Admin email.');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const res = await API.post('/auth/internal-forgot-password', {
+        email: email.trim().toLowerCase()
+      });
+      setOtpSent(true);
+      setSuccess(res.data?.message || 'If an authorized clinic account exists, a 6-digit verification code has been sent.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to send verification code right now. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetInternalPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (!otp || otp.trim().length !== 6) {
+      setError('Please enter the 6-digit verification code sent to your email.');
+      return;
+    }
+    if (newPassword.length < 10) {
+      setError('New password must be at least 10 characters long.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await API.post('/auth/internal-reset-password', {
+        email: email.trim().toLowerCase(),
+        otp: otp.trim(),
+        newPassword
+      });
+      setForgotMode(false);
+      setOtpSent(false);
+      setOtp('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPassword('');
+      setSuccess(res.data?.message || 'Password updated successfully! Please sign in with your new password.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Invalid or expired verification code.');
     } finally {
       setLoading(false);
     }
@@ -107,6 +177,26 @@ const Login = () => {
           </div>
         )}
 
+        {success && (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '12px',
+            backgroundColor: '#f0fdf4',
+            color: '#166534',
+            border: '1px solid #bbf7d0',
+            borderRadius: '8px',
+            marginBottom: '20px',
+            fontSize: '0.88rem',
+            lineHeight: '1.4'
+          }}>
+            <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
+            <span>{success}</span>
+          </div>
+        )}
+
+        {!forgotMode ? (
         <form onSubmit={handleLogin}>
           <div className="form-group" style={{ marginBottom: '18px' }}>
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
@@ -124,16 +214,31 @@ const Login = () => {
           </div>
 
           <div className="form-group" style={{ marginBottom: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: 0, fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
                 <Lock size={16} color="#7c6a5d" /> Password
               </label>
-              <span
-                title="Staff and Admin passwords can be changed inside your authenticated portal with 6-digit email OTP verification or reset by the Clinic Owner."
-                style={{ fontSize: '0.8rem', color: '#7c6a5d', fontWeight: '500' }}
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotMode(true);
+                  setOtpSent(false);
+                  setError('');
+                  setSuccess('');
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  fontSize: '0.82rem',
+                  color: '#7c6a5d',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap'
+                }}
               >
-                Use Portal OTP / Contact Owner to Reset
-              </span>
+                Forgot Password?
+              </button>
             </div>
             <input 
               type="password" 
@@ -161,6 +266,111 @@ const Login = () => {
             {loading ? 'Authenticating...' : 'Sign In to Workspace'}
           </button>
         </form>
+        ) : !otpSent ? (
+        <form onSubmit={handleRequestInternalOtp}>
+          <div className="form-group" style={{ marginBottom: '18px' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: '600', fontSize: '0.9rem', color: '#4a3b30' }}>
+              <Mail size={16} color="#7c6a5d" /> Staff / Admin Email
+            </label>
+            <input
+              type="email"
+              className="form-input"
+              placeholder="name@dermaaline.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9', boxSizing: 'border-box' }}
+            />
+          </div>
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={loading}
+            style={{ width: '100%', padding: '13px', fontSize: '1rem', fontWeight: '700', cursor: loading ? 'not-allowed' : 'pointer', marginBottom: '12px' }}
+          >
+            {loading ? 'Sending Verification OTP...' : 'Send 6-Digit Reset Code'}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setForgotMode(false); setError(''); setSuccess(''); }}
+            style={{ width: '100%', background: 'none', border: '1px solid #d4c5b9', borderRadius: '8px', padding: '10px', color: '#5a4638', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+          >
+            <ArrowLeft size={16} /> Back to Sign In
+          </button>
+        </form>
+        ) : (
+        <form onSubmit={handleResetInternalPassword}>
+          <div className="form-group" style={{ marginBottom: '14px' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
+              <KeyRound size={15} color="#7c6a5d" /> 6-Digit Email OTP
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              className="form-input"
+              placeholder="Enter 6-digit code"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              required
+              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9', boxSizing: 'border-box', letterSpacing: '0.2em', textAlign: 'center', fontWeight: '700' }}
+            />
+          </div>
+          <div className="form-group" style={{ marginBottom: '14px' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
+              <Lock size={15} color="#7c6a5d" /> New Password (10+ characters)
+            </label>
+            <input
+              type="password"
+              className="form-input"
+              placeholder="At least 10 characters"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9', boxSizing: 'border-box' }}
+            />
+          </div>
+          <div className="form-group" style={{ marginBottom: '18px' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: '600', fontSize: '0.88rem', color: '#4a3b30' }}>
+              <Lock size={15} color="#7c6a5d" /> Confirm New Password
+            </label>
+            <input
+              type="password"
+              className="form-input"
+              placeholder="Re-enter new password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d4c5b9', boxSizing: 'border-box' }}
+            />
+          </div>
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={loading}
+            style={{ width: '100%', padding: '13px', fontSize: '1rem', fontWeight: '700', cursor: loading ? 'not-allowed' : 'pointer', marginBottom: '10px' }}
+          >
+            {loading ? 'Updating Password...' : 'Reset Password'}
+          </button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginTop: '6px' }}>
+            <button
+              type="button"
+              onClick={handleRequestInternalOtp}
+              disabled={loading}
+              style={{ background: 'none', border: 'none', padding: 0, color: '#7c6a5d', fontSize: '0.82rem', fontWeight: '600', cursor: 'pointer' }}
+            >
+              Resend Code
+            </button>
+            <button
+              type="button"
+              onClick={() => { setForgotMode(false); setOtpSent(false); setError(''); setSuccess(''); }}
+              style={{ background: 'none', border: 'none', padding: 0, color: '#5a4638', fontSize: '0.82rem', fontWeight: '600', cursor: 'pointer' }}
+            >
+              Back to Sign In
+            </button>
+          </div>
+        </form>
+        )}
 
         <div style={{ textAlign: 'center', marginTop: '22px', borderTop: '1px solid #f0eae1', paddingTop: '15px' }}>
           <p style={{ fontSize: '0.82rem', color: '#a39284', margin: 0 }}>

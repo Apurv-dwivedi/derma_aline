@@ -1019,6 +1019,115 @@ public class AuthController {
     }
 
     /**
+     * Internal Staff & Owner Portal Forgot Password Request:
+     * Uniform non-enumerating response; only dispatches a 6-digit OTP to ACTIVE STAFF/ADMIN/SUPER_ADMIN emails.
+     */
+    @PostMapping("/internal-forgot-password")
+    public ResponseEntity<?> internalForgotPassword(@RequestBody(required = false) Map<String, String> payload) {
+        String email = payload != null ? payload.get("email") : null;
+        String cleanEmail = SecuritySanitizer.sanitizeEmail(email);
+        if (cleanEmail == null) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "A valid email address is required."));
+        }
+
+        Optional<User> userOpt = userRepository.findByEmail(cleanEmail);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            boolean isInternal = (user.getRole() == User.Role.SUPER_ADMIN
+                    || user.getRole() == User.Role.ADMIN
+                    || user.getRole() == User.Role.STAFF);
+            if (isInternal && user.getStatus() == User.AccountStatus.ACTIVE) {
+                try {
+                    String recipientName = (user.getFullName() != null && !user.getFullName().isBlank())
+                            ? user.getFullName()
+                            : (user.getRole() == User.Role.STAFF ? "Clinical Staff" : "Clinic Owner");
+                    boolean sent = otpService.generateAndSendPasswordResetOtp(user.getEmail(), recipientName);
+                    if (!sent) {
+                        logger.warn("Internal password reset email delivery failed for {}", SecuritySanitizer.maskEmail(cleanEmail));
+                        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                            "success", false,
+                            "message", "Verification code delivery is temporarily unavailable. Please try again shortly."
+                        ));
+                    }
+                    auditLogService.record("INTERNAL_PASSWORD_RESET_OTP_REQUESTED", cleanEmail, user.getRole().name(), "USER",
+                            user.getId() != null ? user.getId().toString() : "N/A",
+                            "Internal portal requested 6-digit password reset OTP");
+                } catch (IllegalStateException ise) {
+                    return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("success", false, "message", ise.getMessage()));
+                } catch (Exception e) {
+                    logger.error("Failed internal password reset OTP dispatch for {}", SecuritySanitizer.maskEmail(cleanEmail), e);
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                        "success", false,
+                        "message", "Failed to dispatch verification code."
+                    ));
+                }
+            }
+        }
+
+        return ResponseEntity.ok(Map.of(
+            "success", true,
+            "message", "If an authorized clinic account exists for that email, a 6-digit verification code has been sent."
+        ));
+    }
+
+    /**
+     * Internal Staff & Owner Portal Complete Password Reset via 6-Digit Email OTP:
+     * Enforces 10-72 character internal password policy, revokes prior JWTs, and clears login lockouts.
+     */
+    @PostMapping("/internal-reset-password")
+    public ResponseEntity<?> internalResetPassword(@RequestBody(required = false) Map<String, String> payload) {
+        if (payload == null) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Request payload is required."));
+        }
+        String cleanEmail = SecuritySanitizer.sanitizeEmail(payload.get("email"));
+        String otp = payload.get("otp");
+        String newPassword = payload.get("newPassword");
+
+        if (cleanEmail == null || otp == null || !otp.trim().matches("^\\d{6}$")) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Valid email address and 6-digit verification code are required."));
+        }
+        if (newPassword == null || newPassword.trim().length() < 10 || newPassword.trim().getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Password must be between 10 and 72 characters long."));
+        }
+
+        Optional<User> userOpt = userRepository.findByEmail(cleanEmail);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Invalid email address or verification code."));
+        }
+
+        User user = userOpt.get();
+        boolean isInternal = (user.getRole() == User.Role.SUPER_ADMIN
+                || user.getRole() == User.Role.ADMIN
+                || user.getRole() == User.Role.STAFF);
+        if (!isInternal || user.getStatus() != User.AccountStatus.ACTIVE) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Invalid email address or verification code."));
+        }
+
+        boolean isOtpValid = otpService.verifyOtpForPurpose(cleanEmail, otp.trim(), OtpService.PURPOSE_PASSWORD_RESET);
+        if (!isOtpValid) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Invalid or expired 6-digit verification code. Please request a new code."));
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword.trim()));
+        user.setResetToken(null);
+        user.setResetTokenExpiry(null);
+        user.incrementTokenVersion();
+        userRepository.save(user);
+        if (rateLimitService != null) {
+            rateLimitService.clearLoginFailures(cleanEmail);
+        }
+
+        auditLogService.record("INTERNAL_PASSWORD_RESET_OTP", cleanEmail, user.getRole().name(), "USER",
+                user.getId() != null ? user.getId().toString() : "N/A",
+                "Internal portal password reset via 6-digit email OTP; prior sessions revoked");
+
+        return ResponseEntity.ok(Map.of(
+            "success", true,
+            "message", "Password updated successfully! You can now sign in with your new password."
+        ));
+    }
+
+    /**
      * Dispatch OTP for Admin and Staff Password Change
      */
     @PostMapping({"/password/request-otp", "/admin-password/request-otp"})
