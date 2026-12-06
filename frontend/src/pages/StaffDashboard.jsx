@@ -6,6 +6,7 @@ import {
   ShieldCheck, Sparkles, X, KeyRound, Menu
 } from 'lucide-react';
 import API, { performServerLogout } from '../services/api';
+import { clearAuthSession } from '../utils/authSession';
 import PasswordInput from '../components/PasswordInput';
 import { TREATMENTS_DATA, TREATMENT_CATEGORIES } from '../data/treatmentsData';
 import '../styles/pages.css';
@@ -78,8 +79,10 @@ const StaffDashboard = () => {
     }
 
     try {
-      const [, treatRecordsRes, custRes, enqRes, apptRes, treatsRes] = await Promise.all([
-        API.get('/staff/dashboard').catch(() => ({ data: {} })),
+      // Authoritative session verification (must NOT swallow 401/403 when staff account is disabled)
+      await API.get('/staff/dashboard');
+
+      const [treatRecordsRes, custRes, enqRes, apptRes, treatsRes] = await Promise.all([
         API.get('/staff/treatments/records').catch(() => ({ data: [] })),
         API.get('/staff/customers').catch(() => ({ data: [] })),
         API.get('/staff/enquiries').catch(() => ({ data: [] })),
@@ -99,19 +102,51 @@ const StaffDashboard = () => {
       }
     } catch (err) {
       console.error("Failed to load staff workspace:", err);
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        clearAuthSession();
+        localStorage.clear();
+        navigate('/staff/login?disabled=1', { replace: true });
+        return;
+      }
       setError('Unable to load clinical workspace. Please check your authentication.');
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchDashboardData();
     }, 0);
-    return () => clearTimeout(timer);
-  }, [fetchDashboardData]);
+
+    const verifyActiveSession = () => {
+      API.get('/staff/dashboard').catch((err) => {
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          clearAuthSession();
+          localStorage.clear();
+          navigate('/staff/login?disabled=1', { replace: true });
+        }
+      });
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        verifyActiveSession();
+      }
+    };
+
+    window.addEventListener('focus', verifyActiveSession);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    const heartbeatTimer = setInterval(verifyActiveSession, 10000);
+
+    return () => {
+      clearTimeout(timer);
+      clearInterval(heartbeatTimer);
+      window.removeEventListener('focus', verifyActiveSession);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [fetchDashboardData, navigate]);
 
   const handleCreateTreatmentRecord = async (e) => {
     e.preventDefault();

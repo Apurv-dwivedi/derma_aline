@@ -20,6 +20,7 @@ const Login = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const isDisabledRedirect = new URLSearchParams(location.search).get('disabled') === '1';
 
   const isOwnerRoute = location.pathname.includes('/owner') || location.pathname.includes('/admin');
   const isStaffRoute = location.pathname.includes('/staff');
@@ -160,7 +161,7 @@ const Login = () => {
           </p>
         </div>
 
-        {error && (
+        {(error || isDisabledRedirect) && (
           <div style={{ 
             display: 'flex', 
             alignItems: 'center', 
@@ -174,7 +175,7 @@ const Login = () => {
             lineHeight: '1.4'
           }}>
             <AlertCircle size={18} style={{ flexShrink: 0 }} /> 
-            <span>{error}</span>
+            <span>{error || 'Your portal access has been disabled or signed out by clinic management.'}</span>
           </div>
         )}
 

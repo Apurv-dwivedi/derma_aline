@@ -345,7 +345,7 @@ public class StaffManagementController {
         }).orElse(ResponseEntity.status(404).body(Map.of("success", false, "message", "Invitation not found.")));
     }
 
-    @PatchMapping("/members/{id}/status")
+    @RequestMapping(value = "/members/{id}/status", method = {RequestMethod.PATCH, RequestMethod.POST})
     @Transactional
     public ResponseEntity<?> toggleMemberStatus(@PathVariable Long id, @RequestBody Map<String, String> payload) {
         return userRepository.findById(id).map(user -> {

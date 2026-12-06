@@ -511,12 +511,20 @@ const AdminDashboard = () => {
     setStaffError('');
     try {
       const res = await API.patch(`/admin/staff/members/${staff.id}/status`, { status: nextStatus });
-      setStaffSuccess(res.data.message || `Staff status updated to ${nextStatus}.`);
+      const resolvedStatus = res.data?.status || nextStatus;
+      setStaffMembers((prev) =>
+        prev.map((m) => (m.id === staff.id ? { ...m, status: resolvedStatus } : m))
+      );
+      const successMsg = res.data?.message || `Staff portal access for ${staff.fullName || staff.email} updated to ${resolvedStatus}.`;
+      setStaffSuccess(successMsg);
+      setRefreshToast(successMsg);
       fetchData();
-      setTimeout(() => setStaffSuccess(''), 4000);
+      setTimeout(() => setStaffSuccess(''), 5000);
+      setTimeout(() => setRefreshToast(''), 4000);
     } catch (err) {
-      setStaffError(err.response?.data?.message || 'Failed to update staff status.');
-      setTimeout(() => setStaffError(''), 4000);
+      const errMsg = err.response?.data?.message || 'Failed to update staff status.';
+      setStaffError(errMsg);
+      setTimeout(() => setStaffError(''), 5000);
     }
   };
 

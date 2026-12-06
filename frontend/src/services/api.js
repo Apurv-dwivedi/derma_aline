@@ -21,34 +21,54 @@ API.interceptors.request.use((config) => {
   return Promise.reject(error);
 });
 
-// Intercept responses to handle 401 Unauthorized (Expired Token)
+// Intercept responses to handle 401 Unauthorized and 403 Forbidden (Disabled / Revoked Session)
 API.interceptors.response.use((response) => {
   return response;
 }, (error) => {
-  if (error.response && error.response.status === 401) {
-    const requestUrl = error.config?.url || '';
-    const isAuthAttempt = requestUrl.includes('/auth/login')
-      || requestUrl.includes('/auth/internal-login')
-      || requestUrl.includes('/auth/sync-supabase-user')
-      || requestUrl.includes('/auth/register')
-      || requestUrl.includes('/auth/verify-otp')
-      || requestUrl.includes('/auth/reset-password')
-      || requestUrl.includes('/auth/staff/activate')
-      || requestUrl.includes('/login');
+  const status = error.response?.status;
+  const requestUrl = error.config?.url || '';
+  const isAuthAttempt = requestUrl.includes('/auth/login')
+    || requestUrl.includes('/auth/internal-login')
+    || requestUrl.includes('/auth/sync-supabase-user')
+    || requestUrl.includes('/auth/register')
+    || requestUrl.includes('/auth/verify-otp')
+    || requestUrl.includes('/auth/reset-password')
+    || requestUrl.includes('/auth/internal-reset-password')
+    || requestUrl.includes('/auth/internal-forgot-password')
+    || requestUrl.includes('/auth/staff/activate')
+    || requestUrl.includes('/login');
 
-    // Never redirect if the failing request is the authentication request itself,
-    // so the UI can display the error message instead of refreshing the page
-    if (!isAuthAttempt) {
-      clearAuthSession();
+  const isPortalSessionEndpoint = requestUrl.startsWith('/staff')
+    || requestUrl.startsWith('/client')
+    || requestUrl.startsWith('/admin')
+    || requestUrl.startsWith('/auth/change-password')
+    || requestUrl.startsWith('/auth/password/')
+    || requestUrl.startsWith('/auth/admin-password/');
 
-      const currentPath = window.location.pathname;
-      if (currentPath.startsWith('/admin') || currentPath.startsWith('/owner')) {
-        window.location.href = '/owner/login';
-      } else if (currentPath.startsWith('/staff')) {
-        window.location.href = '/staff/login';
-      } else if (currentPath.startsWith('/client')) {
-        window.location.href = '/client/login';
-      }
+  const currentPath = window.location.pathname;
+  const isInsideProtectedPortal = currentPath.startsWith('/admin')
+    || currentPath.startsWith('/owner')
+    || currentPath.startsWith('/staff')
+    || currentPath.startsWith('/client/dashboard');
+
+  const isSessionRevoked = !isAuthAttempt && (
+    status === 401 ||
+    (status === 403 && (isPortalSessionEndpoint || isInsideProtectedPortal))
+  );
+
+  // Never redirect if the failing request is an authentication attempt itself,
+  // so the UI can display the error message instead of refreshing the page
+  if (isSessionRevoked) {
+    clearAuthSession();
+    localStorage.clear();
+
+    const suffix = status === 403 ? '?disabled=1' : '';
+    if (currentPath.startsWith('/admin') || currentPath.startsWith('/owner')) {
+      window.location.href = `/owner/login${suffix}`;
+    } else if (currentPath.startsWith('/staff')) {
+      window.location.href = `/staff/login${suffix}`;
+    } else if (currentPath.startsWith('/client')) {
+      window.location.href = `/client/login${suffix}`;
     }
   }
   return Promise.reject(error);
