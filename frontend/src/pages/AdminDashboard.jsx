@@ -50,6 +50,7 @@ const AdminDashboard = () => {
     phone: ''
   });
   const [staffActionLoading, setStaffActionLoading] = useState(false);
+  const [togglingStaffId, setTogglingStaffId] = useState(null);
   const [staffSuccess, setStaffSuccess] = useState('');
   const [staffError, setStaffError] = useState('');
 
@@ -499,18 +500,26 @@ const AdminDashboard = () => {
     }
   };
 
-  // Staff Management: Enable or Disable staff portal access immediately
+  // Staff Management: Enable or Disable staff portal access immediately (1-click, no blocking browser confirm dialog)
   const handleToggleStaffStatus = async (staff) => {
+    if (!staff || !staff.id || togglingStaffId === staff.id) return;
     const isCurrentlyDisabled = staff.status === 'DISABLED';
     const nextStatus = isCurrentlyDisabled ? 'ACTIVE' : 'DISABLED';
-    const actionLabel = isCurrentlyDisabled ? 'enable' : 'disable';
-    if (!window.confirm(`Are you sure you want to ${actionLabel} portal access for "${staff.fullName || staff.email}"?`)) {
-      return;
-    }
+
+    setTogglingStaffId(staff.id);
     setStaffSuccess('');
     setStaffError('');
     try {
-      const res = await API.patch(`/admin/staff/members/${staff.id}/status`, { status: nextStatus });
+      let res;
+      try {
+        res = await API.patch(`/admin/staff/members/${staff.id}/status`, { status: nextStatus });
+      } catch (patchErr) {
+        if (patchErr.response?.status === 405 || !patchErr.response) {
+          res = await API.post(`/admin/staff/members/${staff.id}/status`, { status: nextStatus });
+        } else {
+          throw patchErr;
+        }
+      }
       const resolvedStatus = res.data?.status || nextStatus;
       setStaffMembers((prev) =>
         prev.map((m) => (m.id === staff.id ? { ...m, status: resolvedStatus } : m))
@@ -522,9 +531,13 @@ const AdminDashboard = () => {
       setTimeout(() => setStaffSuccess(''), 5000);
       setTimeout(() => setRefreshToast(''), 4000);
     } catch (err) {
-      const errMsg = err.response?.data?.message || 'Failed to update staff status.';
+      const errMsg = err.response?.data?.message || 'Failed to update staff status. Please check your connection and try again.';
       setStaffError(errMsg);
+      setRefreshToast(errMsg);
       setTimeout(() => setStaffError(''), 5000);
+      setTimeout(() => setRefreshToast(''), 4000);
+    } finally {
+      setTogglingStaffId(null);
     }
   };
 
@@ -1427,6 +1440,7 @@ const AdminDashboard = () => {
                             </button>
                             <button
                               type="button"
+                              disabled={togglingStaffId === staff.id}
                               onClick={() => handleToggleStaffStatus(staff)}
                               title={staff.status === 'DISABLED' ? 'Re-enable staff access' : 'Disable staff access and revoke active sessions'}
                               style={{
@@ -1437,13 +1451,14 @@ const AdminDashboard = () => {
                                 borderRadius: '6px',
                                 fontSize: '0.8rem',
                                 fontWeight: '600',
-                                cursor: 'pointer',
+                                cursor: togglingStaffId === staff.id ? 'wait' : 'pointer',
+                                opacity: togglingStaffId === staff.id ? 0.65 : 1,
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '4px'
                               }}
                             >
-                              <Shield size={13} /> {staff.status === 'DISABLED' ? 'Enable' : 'Disable'}
+                              <Shield size={13} /> {togglingStaffId === staff.id ? (staff.status === 'DISABLED' ? 'Enabling...' : 'Disabling...') : (staff.status === 'DISABLED' ? 'Enable' : 'Disable')}
                             </button>
                             <button 
                               type="button"

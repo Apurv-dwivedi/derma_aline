@@ -213,4 +213,29 @@ public class SecurityAuthorizationTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.success").value(false));
     }
+
+    @Test
+    void testDisabledStaffJwtRejectedImmediatelyOnStaffPortal() throws Exception {
+        // Active staff token initially succeeds on staff endpoints
+        mockMvc.perform(get("/api/staff/customers")
+                .header("Authorization", "Bearer " + staffToken))
+                .andExpect(status().isOk());
+
+        // Owner disables the staff member and increments tokenVersion
+        User disabledStaff = buildUser("staff@test.com", "Staff", User.Role.STAFF, User.AccountStatus.DISABLED);
+        disabledStaff.setTokenVersion(1L);
+        when(userRepository.findByEmail("staff@test.com")).thenReturn(Optional.of(disabledStaff));
+
+        // Previously issued active staff token is immediately rejected
+        mockMvc.perform(get("/api/staff/customers")
+                .header("Authorization", "Bearer " + staffToken))
+                .andExpect(status().isForbidden());
+
+        // Even a token with matching tokenVersion=1 is rejected while status == DISABLED
+        String tv1Token = jwtTokenProvider.generateToken(
+                new UsernamePasswordAuthenticationToken("staff@test.com", null, Collections.emptyList()), 1L);
+        mockMvc.perform(get("/api/staff/customers")
+                .header("Authorization", "Bearer " + tv1Token))
+                .andExpect(status().isForbidden());
+    }
 }

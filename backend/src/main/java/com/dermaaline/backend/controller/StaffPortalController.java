@@ -79,6 +79,7 @@ public class StaffPortalController {
         data.put("totalTreatmentsRecorded", totalTreatments);
         data.put("unreadEnquiries", unreadEnquiries);
         data.put("recentTreatments", recentTreatments);
+        data.put("authenticatedEmail", getStaffEmail());
 
         return ResponseEntity.ok(data);
     }

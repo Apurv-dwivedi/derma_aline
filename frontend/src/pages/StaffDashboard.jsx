@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   HeartPulse, Users, MessageSquare, Calendar, RefreshCw, LogOut, 
@@ -71,6 +71,7 @@ const StaffDashboard = () => {
 
   const staffName = localStorage.getItem('fullName') || 'Clinical Staff';
   const staffRole = localStorage.getItem('role') || 'STAFF';
+  const sessionEmailRef = useRef((localStorage.getItem('email') || '').trim().toLowerCase());
 
   const fetchDashboardData = useCallback(async (isManual = false) => {
     if (isManual) {
@@ -80,7 +81,12 @@ const StaffDashboard = () => {
 
     try {
       // Authoritative session verification (must NOT swallow 401/403 when staff account is disabled)
-      await API.get('/staff/dashboard');
+      const dashRes = await API.get('/staff/dashboard');
+      const serverEmail = (dashRes.data?.authenticatedEmail || '').trim().toLowerCase();
+      if (sessionEmailRef.current && serverEmail && serverEmail !== sessionEmailRef.current) {
+        navigate('/staff/login?disabled=1', { replace: true });
+        return;
+      }
 
       const [treatRecordsRes, custRes, enqRes, apptRes, treatsRes] = await Promise.all([
         API.get('/staff/treatments/records').catch(() => ({ data: [] })),
@@ -121,13 +127,20 @@ const StaffDashboard = () => {
     }, 0);
 
     const verifyActiveSession = () => {
-      API.get('/staff/dashboard').catch((err) => {
-        if (err.response?.status === 401 || err.response?.status === 403) {
-          clearAuthSession();
-          localStorage.clear();
-          navigate('/staff/login?disabled=1', { replace: true });
-        }
-      });
+      API.get('/staff/dashboard')
+        .then((dashRes) => {
+          const serverEmail = (dashRes.data?.authenticatedEmail || '').trim().toLowerCase();
+          if (sessionEmailRef.current && serverEmail && serverEmail !== sessionEmailRef.current) {
+            navigate('/staff/login?disabled=1', { replace: true });
+          }
+        })
+        .catch((err) => {
+          if (err.response?.status === 401 || err.response?.status === 403) {
+            clearAuthSession();
+            localStorage.clear();
+            navigate('/staff/login?disabled=1', { replace: true });
+          }
+        });
     };
 
     const handleVisibilityChange = () => {
@@ -136,14 +149,24 @@ const StaffDashboard = () => {
       }
     };
 
+    const handleStorageChange = () => {
+      const currentToken = localStorage.getItem('token');
+      const currentEmail = (localStorage.getItem('email') || '').trim().toLowerCase();
+      if (!currentToken || (sessionEmailRef.current && currentEmail !== sessionEmailRef.current)) {
+        navigate('/staff/login?disabled=1', { replace: true });
+      }
+    };
+
     window.addEventListener('focus', verifyActiveSession);
+    window.addEventListener('storage', handleStorageChange);
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    const heartbeatTimer = setInterval(verifyActiveSession, 10000);
+    const heartbeatTimer = setInterval(verifyActiveSession, 5000);
 
     return () => {
       clearTimeout(timer);
       clearInterval(heartbeatTimer);
       window.removeEventListener('focus', verifyActiveSession);
+      window.removeEventListener('storage', handleStorageChange);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [fetchDashboardData, navigate]);
