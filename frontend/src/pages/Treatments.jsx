@@ -53,9 +53,9 @@ const Treatments = () => {
     metaDescription.content = "Explore advanced skin, hair, laser, pigmentation and aesthetic treatments at Derma Aline Aesthetics Skin Clinic. Discover treatments and enquire about consultations.";
   }, []);
 
-  // Merge static catalogue with dynamic treatments from Admin database and exclude deactivated/deleted entries
+  // Merge static catalogue with dynamic treatments from Admin database (including inactive items so public menu can badge them as Unavailable)
   const combinedTreatments = useMemo(() => {
-    return mergeClinicTreatments(dbTreatments, { includeInactive: false, numericPrice: false });
+    return mergeClinicTreatments(dbTreatments, { includeInactive: true, numericPrice: false });
   }, [dbTreatments]);
 
   // Filter treatments based on active category & search query
@@ -278,11 +278,13 @@ const Treatments = () => {
                   <h3 className="subcategory-title">{subcatName}</h3>
 
                   <div className="treatments-cards-grid">
-                    {items.map((treatment) => (
+                    {items.map((treatment) => {
+                      const isInactive = treatment.active === false;
+                      return (
                       <article 
                         key={treatment.id} 
-                        className="treatment-card-item"
-                        aria-label={`${treatment.name} - ${treatment.price}`}
+                        className={`treatment-card-item${isInactive ? ' is-inactive' : ''}`}
+                        aria-label={`${treatment.name} - ${treatment.price}${isInactive ? ' (Inactive)' : ''}`}
                       >
                         {/* Image Header (Full, uncropped treatment photo) */}
                         <div className="treatment-card-top">
@@ -309,9 +311,16 @@ const Treatments = () => {
                               <span className="treatment-card-price-display">
                                 {treatment.price}
                               </span>
-                              <span className="treatment-card-subcat-badge-clean">
-                                {treatment.pricingNote || treatment.subcategory}
-                              </span>
+                              <div className="treatment-card-badges-wrap">
+                                {isInactive && (
+                                  <span className="treatment-card-inactive-badge">
+                                    Inactive
+                                  </span>
+                                )}
+                                <span className="treatment-card-subcat-badge-clean">
+                                  {treatment.pricingNote || treatment.subcategory}
+                                </span>
+                              </div>
                             </div>
 
                             <h4 className="treatment-card-name">
@@ -337,20 +346,33 @@ const Treatments = () => {
                               <span className="mobile-btn-label">WhatsApp</span>
                             </a>
 
-                            <Link 
-                              to={`/booking?treatment=${encodeURIComponent(treatment.name)}`}
-                              className="btn-card-consult"
-                              title={`Book appointment for ${treatment.name}`}
-                              style={{ textDecoration: 'none' }}
-                            >
-                              <Calendar size={14} />
-                              <span className="desktop-btn-label">Book Appointment</span>
-                              <span className="mobile-btn-label">Book Appointment</span>
-                            </Link>
+                            {isInactive ? (
+                              <button
+                                type="button"
+                                disabled
+                                className="btn-card-consult btn-card-disabled"
+                                title={`${treatment.name} is currently inactive and unavailable for booking`}
+                              >
+                                <Calendar size={14} />
+                                <span>Currently Unavailable</span>
+                              </button>
+                            ) : (
+                              <Link 
+                                to={`/booking?treatment=${encodeURIComponent(treatment.name)}`}
+                                className="btn-card-consult"
+                                title={`Book appointment for ${treatment.name}`}
+                                style={{ textDecoration: 'none' }}
+                              >
+                                <Calendar size={14} />
+                                <span className="desktop-btn-label">Book Appointment</span>
+                                <span className="mobile-btn-label">Book Appointment</span>
+                              </Link>
+                            )}
                           </div>
                         </div>
                       </article>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               ))}

@@ -12,9 +12,26 @@ import { TREATMENT_CATEGORIES } from '../data/treatmentsData';
 import { mergeClinicTreatments } from '../utils/treatmentCatalogue';
 import '../styles/pages.css';
 
+const buildTreatmentPayload = (tr, activeValue) => {
+  const numericPrice = typeof tr.priceValue === 'number'
+    ? tr.priceValue
+    : (typeof tr.price === 'number' ? tr.price : (parseFloat(String(tr.price || '').replace(/[^\d.]/g, '')) || 0));
+
+  return {
+    name: tr.name,
+    category: tr.category || tr.categoryName || 'Clinical Treatment',
+    description: tr.description || '',
+    price: numericPrice,
+    durationMinutes: parseInt(tr.durationMinutes, 10) || 45,
+    active: activeValue,
+    imageUrl: tr.imageUrl || tr.image || '/clinic-interior.webp'
+  };
+};
+
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const treatmentPhotoInputRef = useRef(null);
+  const legacyTreatmentSyncDoneRef = useRef(false);
 
   // Active Tab: 'clients' | 'treatments' | 'staff' | 'messages' | 'reports' | 'audit' | 'settings' | 'security' | 'appointments'
   const [activeTab, setActiveTab] = useState('clients');
@@ -32,6 +49,8 @@ const AdminDashboard = () => {
   const [treatmentForm, setTreatmentForm] = useState({ name: '', category: 'Facial Aesthetics', description: '', price: '', durationMinutes: 60, active: true, imageUrl: '' });
   const [treatmentSaving, setTreatmentSaving] = useState(false);
   const [treatmentToast, setTreatmentToast] = useState('');
+  const [treatmentError, setTreatmentError] = useState('');
+  const [togglingTreatmentKey, setTogglingTreatmentKey] = useState(null);
   const [reports, setReports] = useState({
     totalCustomers: 0,
     totalTreatmentsRecorded: 0,
@@ -133,7 +152,45 @@ const AdminDashboard = () => {
         setClients(clientsRes.value.data || []);
       }
       if (treatRes.status === 'fulfilled') {
-        setTreatmentsList(buildTreatmentList(treatRes.value.data || []));
+        let mergedTreatments = buildTreatmentList(treatRes.value.data || []);
+
+        if (!legacyTreatmentSyncDoneRef.current) {
+          legacyTreatmentSyncDoneRef.current = true;
+          try {
+            const rawLegacyInactive = localStorage.getItem('derma_inactive_treatment_ids');
+            const parsedLegacyIds = rawLegacyInactive ? JSON.parse(rawLegacyInactive) : [];
+            if (Array.isArray(parsedLegacyIds) && parsedLegacyIds.length > 0) {
+              const legacySet = new Set(parsedLegacyIds.map((val) => String(val).trim().toLowerCase()));
+              const toSync = mergedTreatments.filter((tr) => {
+                if (tr.active === false) return false;
+                const keys = [tr.id, tr.slugId, tr.name]
+                  .filter(Boolean)
+                  .map((v) => String(v).trim().toLowerCase());
+                return keys.some((k) => legacySet.has(k));
+              });
+
+              if (toSync.length > 0) {
+                for (const tr of toSync) {
+                  const existingDbId = tr.dbId || (typeof tr.id === 'number' ? tr.id : null);
+                  if (existingDbId) {
+                    await API.patch(`/treatments/${existingDbId}/status`, { active: false });
+                  } else {
+                    await API.post('/treatments', buildTreatmentPayload(tr, false));
+                  }
+                }
+                const refreshedRes = await API.get('/treatments');
+                mergedTreatments = buildTreatmentList(refreshedRes.data || []);
+                setTreatmentToast(`Synced ${toSync.length} deactivated treatment(s) with the live treatment section.`);
+                setTimeout(() => setTreatmentToast(''), 4000);
+              }
+              localStorage.removeItem('derma_inactive_treatment_ids');
+            }
+          } catch (syncErr) {
+            console.warn('Legacy inactive treatment sync could not complete:', syncErr);
+          }
+        }
+
+        setTreatmentsList(mergedTreatments);
       } else {
         setTreatmentsList(buildTreatmentList([]));
       }
@@ -257,13 +314,15 @@ const AdminDashboard = () => {
     e.preventDefault();
     setTreatmentSaving(true);
     setTreatmentToast('');
+    setTreatmentError('');
     try {
+      const payload = buildTreatmentPayload(treatmentForm, treatmentForm.active !== false);
       const targetDbId = treatmentForm.dbId || (typeof treatmentForm.id === 'number' ? treatmentForm.id : null);
       if (targetDbId) {
-        await API.put(`/treatments/${targetDbId}`, treatmentForm);
+        await API.put(`/treatments/${targetDbId}`, payload);
         setTreatmentToast(`Treatment "${treatmentForm.name}" updated successfully.`);
       } else {
-        await API.post('/treatments', treatmentForm);
+        await API.post('/treatments', payload);
         setTreatmentToast(`Treatment "${treatmentForm.name}" created and added to treatment section.`);
       }
       setShowTreatmentModal(false);
@@ -272,21 +331,9 @@ const AdminDashboard = () => {
       setTimeout(() => setTreatmentToast(''), 3500);
     } catch (err) {
       console.error("Failed to save treatment:", err);
-      // Optimistic fallback: ensure newly added treatment appears immediately
-      const newCustomItem = {
-        id: `custom-${Date.now()}`,
-        name: treatmentForm.name,
-        category: treatmentForm.category || 'Facial Aesthetics',
-        price: parseFloat(treatmentForm.price) || 3500,
-        durationMinutes: parseInt(treatmentForm.durationMinutes) || 60,
-        active: treatmentForm.active !== false,
-        imageUrl: treatmentForm.imageUrl || '/clinic-interior.webp',
-        description: treatmentForm.description || ''
-      };
-      setTreatmentsList(prev => [newCustomItem, ...prev]);
-      setShowTreatmentModal(false);
-      setTreatmentToast(`Treatment "${treatmentForm.name}" added to treatment section.`);
-      setTimeout(() => setTreatmentToast(''), 3500);
+      const msg = err.response?.data?.message || 'Failed to save treatment changes to server. Please ensure you are signed in as Owner and try again.';
+      setTreatmentError(msg);
+      alert(msg);
     } finally {
       setTreatmentSaving(false);
     }
@@ -343,6 +390,11 @@ const AdminDashboard = () => {
   };
 
   const handleToggleTreatmentActive = async (tr) => {
+    const toggleKey = tr.name || String(tr.id);
+    if (togglingTreatmentKey === toggleKey) return;
+    setTogglingTreatmentKey(toggleKey);
+    setTreatmentError('');
+    setTreatmentToast('');
     try {
       const newActive = !tr.active;
       const existingDbId = tr.dbId || (typeof tr.id === 'number' ? tr.id : null);
@@ -351,18 +403,16 @@ const AdminDashboard = () => {
       if (existingDbId) {
         await API.patch(`/treatments/${existingDbId}/status`, { active: newActive });
       } else {
-        const res = await API.post('/treatments', {
-          name: tr.name,
-          category: tr.category || tr.categoryName || 'Clinical Treatment',
-          description: tr.description || '',
-          price: typeof tr.priceValue === 'number' ? tr.priceValue : (typeof tr.price === 'number' ? tr.price : (parseFloat(tr.price) || 0)),
-          durationMinutes: tr.durationMinutes || 45,
-          active: newActive,
-          imageUrl: tr.imageUrl || tr.image || '/clinic-interior.webp'
-        });
+        const res = await API.post('/treatments', buildTreatmentPayload(tr, newActive));
         if (res.data?.id) {
           persistedDbId = res.data.id;
         }
+      }
+
+      try {
+        localStorage.removeItem('derma_inactive_treatment_ids');
+      } catch {
+        // Ignore storage access errors
       }
 
       setTreatmentsList((prev) =>
@@ -381,8 +431,12 @@ const AdminDashboard = () => {
       setTimeout(() => setTreatmentToast(''), 3500);
     } catch (err) {
       console.error("Failed to update treatment status:", err);
-      alert(err.response?.data?.message || 'Failed to update treatment status.');
+      const msg = err.response?.data?.message || 'Failed to update treatment status on server. Please ensure you are logged in as Owner and try again.';
+      setTreatmentError(msg);
+      alert(msg);
       fetchData();
+    } finally {
+      setTogglingTreatmentKey(null);
     }
   };
 
@@ -1810,6 +1864,12 @@ const AdminDashboard = () => {
             </select>
           </div>
 
+          {treatmentError && (
+            <div style={{ padding: '12px 18px', backgroundColor: '#f8d7da', color: '#721c24', borderRadius: '8px', border: '1px solid #f5c6cb', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <AlertCircle size={16} /> {treatmentError}
+            </div>
+          )}
+
           {treatmentToast && (
             <div style={{ padding: '12px 18px', backgroundColor: '#d4edda', color: '#155724', borderRadius: '8px', border: '1px solid #c3e6cb', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <CheckCircle2 size={16} /> {treatmentToast}
@@ -1886,13 +1946,19 @@ const AdminDashboard = () => {
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                           <button
                             type="button"
+                            disabled={togglingTreatmentKey === (tr.name || String(tr.id))}
                             onClick={() => handleToggleTreatmentActive(tr)}
                             style={{
                               backgroundColor: '#faf8f5', border: '1px solid #ebdcd0', color: '#806657',
-                              padding: '6px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: '600'
+                              padding: '6px 10px', borderRadius: '6px',
+                              cursor: togglingTreatmentKey === (tr.name || String(tr.id)) ? 'wait' : 'pointer',
+                              opacity: togglingTreatmentKey === (tr.name || String(tr.id)) ? 0.65 : 1,
+                              fontSize: '0.8rem', fontWeight: '600'
                             }}
                           >
-                            {tr.active ? 'Deactivate' : 'Activate'}
+                            {togglingTreatmentKey === (tr.name || String(tr.id))
+                              ? 'Updating...'
+                              : (tr.active ? 'Deactivate' : 'Activate')}
                           </button>
                           <button
                             type="button"

@@ -375,6 +375,20 @@
   box-shadow: 0 10px 28px rgba(128, 102, 87, 0.12);
 }
 
+.treatment-card-item.is-inactive {
+  border-color: #E4D7CD;
+  background-color: #FDFBF9;
+}
+
+.treatment-card-item.is-inactive .treatment-card-top img {
+  filter: grayscale(45%) opacity(0.8);
+}
+
+.treatment-card-item.is-inactive .treatment-card-price-display,
+.treatment-card-item.is-inactive .treatment-card-name {
+  color: #6E5D53;
+}
+
 .treatment-card-top {
   position: relative;
   width: 100%;
@@ -410,6 +424,25 @@
   font-weight: 700;
   color: var(--color-primary, #806657);
   letter-spacing: 0.02em;
+}
+
+.treatment-card-badges-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.treatment-card-inactive-badge {
+  background-color: #FDECEC;
+  border: 1px solid #F5C2C7;
+  color: #842029;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .treatment-card-subcat-badge-clean {
@@ -520,6 +553,19 @@
   background-color: #FAF7F2;
   border-color: var(--color-primary, #806657);
   text-decoration: none !important;
+}
+
+.btn-card-consult.btn-card-disabled {
+  background-color: #F4EFEA;
+  border-color: #DED2C7;
+  color: #8E7F74;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.btn-card-consult.btn-card-disabled:hover {
+  background-color: #F4EFEA;
+  border-color: #DED2C7;
 }
 
 /* --------------------------------------------------------------------------
@@ -777,7 +823,26 @@
   .treatment-card-price-display {
     font-size: 0.95rem;
   }
-  .treatment-card-subcat-badge-clean {
+  .treatment-card-badges-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.treatment-card-inactive-badge {
+  background-color: #FDECEC;
+  border: 1px solid #F5C2C7;
+  color: #842029;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.treatment-card-subcat-badge-clean {
     font-size: 0.58rem;
     padding: 2px 6px;
     border-radius: 8px;
