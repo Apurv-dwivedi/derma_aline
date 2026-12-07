@@ -8,7 +8,8 @@ import {
 } from 'lucide-react';
 import API, { performServerLogout } from '../services/api';
 import PasswordInput from '../components/PasswordInput';
-import { TREATMENTS_DATA, TREATMENT_CATEGORIES } from '../data/treatmentsData';
+import { TREATMENT_CATEGORIES } from '../data/treatmentsData';
+import { mergeClinicTreatments } from '../utils/treatmentCatalogue';
 import { clearAuthSession, getAuthenticatedSession, getTodayLocalDateString } from '../utils/authSession';
 import '../styles/pages.css';
 
@@ -26,6 +27,9 @@ const ClientDashboard = () => {
   // Client Data States
   const [profile, setProfile] = useState(null);
   const [treatments, setTreatments] = useState([]);
+  const [catalogueTreatments, setCatalogueTreatments] = useState(() =>
+    mergeClinicTreatments([], { includeInactive: false, numericPrice: false })
+  );
   const [appointments, setAppointments] = useState([]);
   const [enquiries, setEnquiries] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -80,12 +84,13 @@ const ClientDashboard = () => {
     }
 
     try {
-      const [profileRes, treatmentsRes, enquiriesRes, notificationsRes, appointmentsRes] = await Promise.all([
+      const [profileRes, treatmentsRes, enquiriesRes, notificationsRes, appointmentsRes, catalogueRes] = await Promise.all([
         API.get('/client/profile'),
         API.get('/client/treatments'),
         API.get('/client/enquiries'),
         API.get('/client/notifications'),
-        API.get('/client/appointments').catch(() => ({ data: [] }))
+        API.get('/client/appointments').catch(() => ({ data: [] })),
+        API.get('/treatments').catch(() => ({ data: [] }))
       ]);
 
       setProfile(profileRes.data);
@@ -98,6 +103,9 @@ const ClientDashboard = () => {
       }
 
       setTreatments(treatmentsRes.data || []);
+      setCatalogueTreatments(
+        mergeClinicTreatments(catalogueRes.data || [], { includeInactive: false, numericPrice: false })
+      );
       setEnquiries(enquiriesRes.data || []);
       setNotifications(notificationsRes.data || []);
       setAppointments(appointmentsRes.data || []);
@@ -804,7 +812,7 @@ const ClientDashboard = () => {
                       outline: 'none'
                     }}
                   >
-                    {TREATMENTS_DATA.map((t) => (
+                    {catalogueTreatments.map((t) => (
                       <option key={t.id} value={t.name}>
                         {t.name} — {t.price} ({t.categoryName})
                       </option>
@@ -1089,7 +1097,7 @@ const ClientDashboard = () => {
 
           {/* Treatment Cards Grid */}
           {(() => {
-            const filtered = TREATMENTS_DATA.filter((item) => {
+            const filtered = catalogueTreatments.filter((item) => {
               const matchesCategory = catalogueCategory === 'all' || item.categoryId === catalogueCategory;
               const q = catalogueSearch.toLowerCase().trim();
               const matchesSearch = !q ||

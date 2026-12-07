@@ -37,14 +37,14 @@ public class TreatmentController {
     @GetMapping
     public ResponseEntity<List<Treatment>> getAllTreatments() {
         return ResponseEntity.ok()
-                .header("Cache-Control", "public, max-age=120, stale-while-revalidate=300")
+                .header("Cache-Control", "no-cache, no-store, must-revalidate")
                 .body(treatmentRepository.findAll());
     }
 
     @GetMapping("/active")
     public ResponseEntity<List<Treatment>> getActiveTreatments() {
         return ResponseEntity.ok()
-                .header("Cache-Control", "public, max-age=120, stale-while-revalidate=300")
+                .header("Cache-Control", "no-cache, no-store, must-revalidate")
                 .body(treatmentRepository.findByActiveTrue());
     }
 
@@ -74,25 +74,71 @@ public class TreatmentController {
             duration = 45;
         }
         try {
-            Treatment cleanTreatment = new Treatment();
-            cleanTreatment.setName(name);
-            cleanTreatment.setCategory(category != null && !category.isEmpty() ? category : "Clinical Treatment");
-            cleanTreatment.setDescription(description);
-            cleanTreatment.setPrice(price);
-            cleanTreatment.setDurationMinutes(duration);
-            cleanTreatment.setActive(true);
+            Optional<Treatment> existingOpt = treatmentRepository.findByNameIgnoreCase(name);
+            Treatment target = existingOpt.orElseGet(Treatment::new);
+            boolean isNew = existingOpt.isEmpty();
+
+            target.setName(name);
+            target.setCategory(category != null && !category.isEmpty() ? category : (target.getCategory() != null ? target.getCategory() : "Clinical Treatment"));
+            if (description != null) {
+                target.setDescription(description);
+            }
+            if (price != null || isNew) {
+                target.setPrice(price);
+            }
+            target.setDurationMinutes(duration);
+            target.setActive(treatment.isActive());
             if (imageUrl != null) {
-                cleanTreatment.setImageUrl(imageUrl);
+                target.setImageUrl(imageUrl);
             }
-            Treatment saved = treatmentRepository.save(cleanTreatment);
+            Treatment saved = treatmentRepository.save(target);
             if (auditLogService != null) {
-                auditLogService.record("TREATMENT_CREATED", getActorEmail(), "ADMIN", "TREATMENT", saved.getId().toString(), "Created treatment section entry: " + saved.getName());
+                auditLogService.record(
+                    isNew ? "TREATMENT_CREATED" : "TREATMENT_UPDATED",
+                    getActorEmail(),
+                    "ADMIN",
+                    "TREATMENT",
+                    saved.getId() != null ? saved.getId().toString() : "N/A",
+                    (isNew ? "Created" : "Updated") + " treatment section entry: " + saved.getName() + " (active=" + saved.isActive() + ")"
+                );
             }
-            return ResponseEntity.ok(Map.of("success", true, "message", "Treatment created successfully", "id", saved.getId()));
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", isNew ? "Treatment created successfully" : "Treatment updated successfully",
+                "id", saved.getId(),
+                "active", saved.isActive()
+            ));
         } catch (Exception e) {
             logger.error("Failed to create treatment", e);
             return ResponseEntity.status(500).body(Map.of("success", false, "message", "Failed to create treatment."));
         }
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    public ResponseEntity<?> updateTreatmentStatus(@PathVariable Long id, @RequestBody(required = false) Map<String, Object> payload) {
+        if (payload == null || !payload.containsKey("active")) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Active status boolean is required."));
+        }
+        Object activeObj = payload.get("active");
+        boolean active = activeObj instanceof Boolean b ? b : Boolean.parseBoolean(String.valueOf(activeObj));
+        Optional<Treatment> opt = treatmentRepository.findById(id);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("success", false, "message", "Treatment not found"));
+        }
+        Treatment t = opt.get();
+        t.setActive(active);
+        Treatment saved = treatmentRepository.save(t);
+        if (auditLogService != null) {
+            auditLogService.record("TREATMENT_STATUS_UPDATED", getActorEmail(), "ADMIN", "TREATMENT", id.toString(),
+                    "Set treatment '" + saved.getName() + "' active=" + saved.isActive());
+        }
+        return ResponseEntity.ok(Map.of(
+            "success", true,
+            "message", "Treatment status updated successfully",
+            "id", saved.getId(),
+            "active", saved.isActive()
+        ));
     }
 
     @PutMapping("/{id}")

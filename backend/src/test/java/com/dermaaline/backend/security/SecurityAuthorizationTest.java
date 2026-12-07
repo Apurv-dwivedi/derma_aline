@@ -136,6 +136,12 @@ public class SecurityAuthorizationTest {
                 .content("{\"name\":\"Test\"}"))
                 .andExpect(status().isForbidden());
 
+        mockMvc.perform(patch("/api/treatments/1/status")
+                .header("Authorization", "Bearer " + customerToken)
+                .contentType("application/json")
+                .content("{\"active\":false}"))
+                .andExpect(status().isForbidden());
+
         mockMvc.perform(delete("/api/admin/system/purge-all-data")
                 .param("confirm", "PURGE_ALL_PORTAL_DATA")
                 .header("Authorization", "Bearer " + customerToken))

@@ -82,6 +82,7 @@ public class SecurityConfig {
                 // Owner-only Treatment Catalogue modifications
                 .requestMatchers(HttpMethod.POST, "/api/treatments/**").hasAnyRole("SUPER_ADMIN", "ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/treatments/**").hasAnyRole("SUPER_ADMIN", "ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/treatments/**").hasAnyRole("SUPER_ADMIN", "ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/treatments/**").hasAnyRole("SUPER_ADMIN", "ADMIN")
 
                 // Client / Customer Portal APIs (Protected, validated via authenticated principal)

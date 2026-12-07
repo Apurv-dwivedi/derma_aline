@@ -8,7 +8,8 @@ import {
 import API, { performServerLogout } from '../services/api';
 import { clearAuthSession } from '../utils/authSession';
 import PasswordInput from '../components/PasswordInput';
-import { TREATMENTS_DATA, TREATMENT_CATEGORIES } from '../data/treatmentsData';
+import { TREATMENT_CATEGORIES } from '../data/treatmentsData';
+import { mergeClinicTreatments } from '../utils/treatmentCatalogue';
 import '../styles/pages.css';
 
 const StaffDashboard = () => {
@@ -22,7 +23,9 @@ const StaffDashboard = () => {
   const [customers, setCustomers] = useState([]);
   const [enquiries, setEnquiries] = useState([]);
   const [appointments, setAppointments] = useState([]);
-  const [treatmentsList, setTreatmentsList] = useState([]);
+  const [treatmentsList, setTreatmentsList] = useState(() =>
+    mergeClinicTreatments([], { includeInactive: false, numericPrice: false })
+  );
 
   // UI States
   const [loading, setLoading] = useState(true);
@@ -93,14 +96,16 @@ const StaffDashboard = () => {
         API.get('/staff/customers').catch(() => ({ data: [] })),
         API.get('/staff/enquiries').catch(() => ({ data: [] })),
         API.get('/staff/appointments').catch(() => ({ data: [] })),
-        API.get('/treatments/active').catch(() => ({ data: [] }))
+        API.get('/treatments').catch(() => ({ data: [] }))
       ]);
 
       setTreatmentRecords(treatRecordsRes.data || []);
       setCustomers(custRes.data || []);
       setEnquiries(enqRes.data || []);
       setAppointments(apptRes.data || []);
-      setTreatmentsList(treatsRes.data || []);
+      setTreatmentsList(
+        mergeClinicTreatments(treatsRes.data || [], { includeInactive: false, numericPrice: false })
+      );
 
       if (isManual) {
         setRefreshToast('Clinical workspace synchronized.');
@@ -823,7 +828,7 @@ const StaffDashboard = () => {
 
           {/* Treatment Cards Grid */}
           {(() => {
-            const filtered = TREATMENTS_DATA.filter((item) => {
+            const filtered = treatmentsList.filter((item) => {
               const matchesCategory = catalogueCategory === 'all' || item.categoryId === catalogueCategory;
               const q = catalogueSearch.toLowerCase().trim();
               const matchesSearch = !q ||
@@ -1234,7 +1239,7 @@ const StaffDashboard = () => {
                     style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ebdcd0', outline: 'none', fontSize: '0.9rem' }}
                   />
                   <datalist id="staff-treatment-options">
-                    {TREATMENTS_DATA.map((t) => (
+                    {treatmentsList.map((t) => (
                       <option key={t.id} value={t.name}>
                         {t.price} — {t.categoryName}
                       </option>

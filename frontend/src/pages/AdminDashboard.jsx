@@ -8,7 +8,8 @@ import {
   Menu, Camera, Upload
 } from 'lucide-react';
 import API, { performServerLogout } from '../services/api';
-import { TREATMENTS_DATA, TREATMENT_CATEGORIES } from '../data/treatmentsData';
+import { TREATMENT_CATEGORIES } from '../data/treatmentsData';
+import { mergeClinicTreatments } from '../utils/treatmentCatalogue';
 import '../styles/pages.css';
 
 const AdminDashboard = () => {
@@ -97,78 +98,7 @@ const AdminDashboard = () => {
 
   // Builds the master list of 55 clinical treatments merged with DB entries
   const buildTreatmentList = (dbData = []) => {
-    let deletedIds = [];
-    let inactiveIds = [];
-    try {
-      deletedIds = JSON.parse(localStorage.getItem('derma_deleted_treatment_ids') || '[]');
-      inactiveIds = JSON.parse(localStorage.getItem('derma_inactive_treatment_ids') || '[]');
-    } catch {
-      deletedIds = [];
-      inactiveIds = [];
-    }
-
-    // 1. Map all 55 master TREATMENTS_DATA
-    const masterItems = (TREATMENTS_DATA || []).map((t) => {
-      const priceNum = t.priceValue || parseInt(String(t.price || '').replace(/[^\d]/g, '') || '3500');
-      const isInactive = inactiveIds.includes(String(t.id)) || inactiveIds.includes(t.name);
-      return {
-        id: t.id,
-        name: t.name,
-        category: t.categoryName,
-        categoryId: t.categoryId,
-        price: priceNum,
-        durationMinutes: 45,
-        active: !isInactive,
-        imageUrl: t.image || '/clinic-interior.webp',
-        description: t.description || '',
-        isMaster: true
-      };
-    });
-
-    // 2. Filter DB items: exclude the 6 generic placeholders if they have no price or are 'Clinical Treatment'
-    const customDbItems = (dbData || []).filter((db) => {
-      const isGenericPlaceholder = (db.category === 'Clinical Treatment' && (!db.price || db.price === 0)) ||
-        ['Acne Treatment', 'Laser Hair Reduction', 'Anti-Aging Fillers', 'Chemical Peels', 'Skin Brightening', 'Hydrafacial'].includes(db.name);
-      return !isGenericPlaceholder;
-    });
-
-    // 3. Merge: If a DB item matches a master item by name, override with DB details (price, imageUrl, active, id)
-    const merged = masterItems.map((master) => {
-      const match = customDbItems.find(d => d.name && d.name.toLowerCase().trim() === master.name.toLowerCase().trim());
-      if (match) {
-        return {
-          ...master,
-          ...match,
-          dbId: match.id,
-          imageUrl: match.imageUrl || master.imageUrl
-        };
-      }
-      return master;
-    });
-
-    // 4. Add any completely new treatments added by admin that are not in masterItems
-    customDbItems.forEach((db) => {
-      if (!merged.some(m => m.name.toLowerCase().trim() === db.name.toLowerCase().trim())) {
-        merged.push({
-          id: db.id,
-          dbId: db.id,
-          name: db.name,
-          category: db.category || 'Specialized Treatments',
-          price: db.price || 4000,
-          durationMinutes: db.durationMinutes || 45,
-          active: db.active !== false,
-          imageUrl: db.imageUrl || '/clinic-interior.webp',
-          description: db.description || ''
-        });
-      }
-    });
-
-    // 5. Exclude any treatments deleted by the admin
-    return merged.filter(t => 
-      !deletedIds.includes(String(t.id)) && 
-      !deletedIds.includes(String(t.dbId)) && 
-      !deletedIds.includes(t.name)
-    );
+    return mergeClinicTreatments(dbData, { includeInactive: true, numericPrice: true });
   };
 
   const fetchData = useCallback(async (isManual = false) => {
@@ -328,8 +258,9 @@ const AdminDashboard = () => {
     setTreatmentSaving(true);
     setTreatmentToast('');
     try {
-      if (treatmentForm.id && typeof treatmentForm.id === 'number') {
-        await API.put(`/treatments/${treatmentForm.id}`, treatmentForm);
+      const targetDbId = treatmentForm.dbId || (typeof treatmentForm.id === 'number' ? treatmentForm.id : null);
+      if (targetDbId) {
+        await API.put(`/treatments/${targetDbId}`, treatmentForm);
         setTreatmentToast(`Treatment "${treatmentForm.name}" updated successfully.`);
       } else {
         await API.post('/treatments', treatmentForm);
@@ -414,32 +345,44 @@ const AdminDashboard = () => {
   const handleToggleTreatmentActive = async (tr) => {
     try {
       const newActive = !tr.active;
-      let inactiveIds = [];
-      try {
-        inactiveIds = JSON.parse(localStorage.getItem('derma_inactive_treatment_ids') || '[]');
-      } catch {
-        inactiveIds = [];
-      }
+      const existingDbId = tr.dbId || (typeof tr.id === 'number' ? tr.id : null);
+      let persistedDbId = existingDbId;
 
-      if (!newActive) {
-        if (!inactiveIds.includes(String(tr.id))) inactiveIds.push(String(tr.id));
-        if (!inactiveIds.includes(tr.name)) inactiveIds.push(tr.name);
+      if (existingDbId) {
+        await API.patch(`/treatments/${existingDbId}/status`, { active: newActive });
       } else {
-        inactiveIds = inactiveIds.filter(x => x !== String(tr.id) && x !== tr.name);
-      }
-      localStorage.setItem('derma_inactive_treatment_ids', JSON.stringify(inactiveIds));
-
-      if (typeof tr.id === 'number') {
-        try {
-          await API.put(`/treatments/${tr.id}`, { ...tr, active: newActive });
-        } catch (e) {
-          console.warn("DB update notice:", e);
+        const res = await API.post('/treatments', {
+          name: tr.name,
+          category: tr.category || tr.categoryName || 'Clinical Treatment',
+          description: tr.description || '',
+          price: typeof tr.priceValue === 'number' ? tr.priceValue : (typeof tr.price === 'number' ? tr.price : (parseFloat(tr.price) || 0)),
+          durationMinutes: tr.durationMinutes || 45,
+          active: newActive,
+          imageUrl: tr.imageUrl || tr.image || '/clinic-interior.webp'
+        });
+        if (res.data?.id) {
+          persistedDbId = res.data.id;
         }
       }
 
-      setTreatmentsList(prev => prev.map(item => (item.id === tr.id || item.name === tr.name) ? { ...item, active: newActive } : item));
-    } catch {
-      alert('Failed to update treatment status.');
+      setTreatmentsList((prev) =>
+        prev.map((item) =>
+          item.id === tr.id || item.name === tr.name
+            ? {
+                ...item,
+                active: newActive,
+                dbId: persistedDbId || item.dbId,
+                id: persistedDbId || item.id
+              }
+            : item
+        )
+      );
+      setTreatmentToast(`Treatment "${tr.name}" ${newActive ? 'activated' : 'deactivated'} in the treatment section.`);
+      setTimeout(() => setTreatmentToast(''), 3500);
+    } catch (err) {
+      console.error("Failed to update treatment status:", err);
+      alert(err.response?.data?.message || 'Failed to update treatment status.');
+      fetchData();
     }
   };
 

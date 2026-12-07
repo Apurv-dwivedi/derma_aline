@@ -5,12 +5,12 @@ import {
   Info, ArrowRight, CheckCircle2 
 } from 'lucide-react';
 import { 
-  TREATMENTS_DATA, 
   TREATMENT_CATEGORIES, 
   getWhatsAppEnquiryUrl, 
   getGeneralWhatsAppUrl,
   CLINIC_PHONE_DISPLAY 
 } from '../data/treatmentsData';
+import { mergeClinicTreatments } from '../utils/treatmentCatalogue';
 import API from '../services/api';
 import '../styles/treatments.css';
 
@@ -19,15 +19,25 @@ const Treatments = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [dbTreatments, setDbTreatments] = useState([]);
 
-  // Fetch live treatments added via Admin Portal
+  // Fetch live treatments (active + inactive overrides) from Admin database
   useEffect(() => {
-    API.get('/treatments/active')
-      .then((res) => {
-        if (res.data && Array.isArray(res.data)) {
-          setDbTreatments(res.data);
-        }
-      })
-      .catch(() => {});
+    let activeFetch = true;
+    const loadTreatments = () => {
+      API.get('/treatments')
+        .then((res) => {
+          if (activeFetch && res.data && Array.isArray(res.data)) {
+            setDbTreatments(res.data);
+          }
+        })
+        .catch(() => {});
+    };
+    loadTreatments();
+    const onFocus = () => loadTreatments();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      activeFetch = false;
+      window.removeEventListener('focus', onFocus);
+    };
   }, []);
 
   // Update SEO Document Title & Meta Description
@@ -43,62 +53,9 @@ const Treatments = () => {
     metaDescription.content = "Explore advanced skin, hair, laser, pigmentation and aesthetic treatments at Derma Aline Aesthetics Skin Clinic. Discover treatments and enquire about consultations.";
   }, []);
 
-  // Merge static catalogue with dynamic treatments from Admin database
+  // Merge static catalogue with dynamic treatments from Admin database and exclude deactivated/deleted entries
   const combinedTreatments = useMemo(() => {
-    let deletedIds = [];
-    try {
-      deletedIds = JSON.parse(localStorage.getItem('derma_deleted_treatment_ids') || '[]');
-    } catch {
-      deletedIds = [];
-    }
-
-    if (!dbTreatments || dbTreatments.length === 0) {
-      return TREATMENTS_DATA.filter(t => !deletedIds.includes(String(t.id)) && !deletedIds.includes(t.name));
-    }
-
-    const merged = [...TREATMENTS_DATA];
-    dbTreatments.forEach((db) => {
-      // Skip dummy placeholders with no price
-      if (db.category === 'Clinical Treatment' && (!db.price || db.price === 0)) return;
-
-      // Find matching category or fallback to first valid category
-      const catMatch = TREATMENT_CATEGORIES.find((c) => 
-        c.name.toLowerCase().includes((db.category || '').toLowerCase()) ||
-        c.shortName.toLowerCase().includes((db.category || '').toLowerCase()) ||
-        c.id === (db.category || '').toLowerCase()
-      ) || TREATMENT_CATEGORIES[1];
-
-      const formattedItem = {
-        id: `db-treatment-${db.id}`,
-        dbId: db.id,
-        name: db.name,
-        displayName: db.name,
-        price: db.price ? (typeof db.price === 'number' ? `₹${db.price.toLocaleString('en-IN')}` : `₹${db.price}`) : 'Consultation',
-        categoryId: catMatch.id,
-        categoryName: catMatch.name,
-        subcategory: db.category || 'Specialized Treatments',
-        pricingNote: 'Clinic Catalogue',
-        description: db.description || 'Clinical aesthetic treatment administered by certified Derma Aline specialists.',
-        image: db.imageUrl || '/clinic-interior.webp',
-        isFromDb: true
-      };
-
-      const existingIndex = merged.findIndex(
-        (m) => m.name.toLowerCase().trim() === db.name.toLowerCase().trim()
-      );
-
-      if (existingIndex !== -1) {
-        merged[existingIndex] = { ...merged[existingIndex], ...formattedItem };
-      } else {
-        merged.unshift(formattedItem);
-      }
-    });
-
-    return merged.filter(t => 
-      !deletedIds.includes(String(t.id)) && 
-      !deletedIds.includes(String(t.dbId)) && 
-      !deletedIds.includes(t.name)
-    );
+    return mergeClinicTreatments(dbTreatments, { includeInactive: false, numericPrice: false });
   }, [dbTreatments]);
 
   // Filter treatments based on active category & search query

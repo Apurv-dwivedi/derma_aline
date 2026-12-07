@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import API from '../services/api';
-import { TREATMENTS_DATA } from '../data/treatmentsData';
+import { mergeClinicTreatments } from '../utils/treatmentCatalogue';
 import { getTodayLocalDateString } from '../utils/authSession';
 import '../styles/pages.css';
 
@@ -51,14 +51,12 @@ const Booking = () => {
   }
 
   useEffect(() => {
-    // Fetch dynamic treatments from the database, falling back to verified clinic menu if none returned
+    // Fetch live clinic treatments (filtering out deactivated/deleted procedures)
     const fetchTreatments = async () => {
       try {
-        const res = await API.get('/treatments/active');
+        const res = await API.get('/treatments');
         const dbList = Array.isArray(res.data) ? res.data : [];
-        let options = dbList.length > 0
-          ? dbList
-          : TREATMENTS_DATA.map((t) => ({ id: t.id, name: t.name }));
+        let options = mergeClinicTreatments(dbList, { includeInactive: false, numericPrice: false });
         if (
           requestedTreatment &&
           !options.some((opt) => opt.name?.toLowerCase() === requestedTreatment.toLowerCase())
@@ -71,7 +69,7 @@ const Booking = () => {
         }
       } catch (err) {
         console.error("Failed to load treatments:", err);
-        let fallback = TREATMENTS_DATA.map((t) => ({ id: t.id, name: t.name }));
+        let fallback = mergeClinicTreatments([], { includeInactive: false, numericPrice: false });
         if (
           requestedTreatment &&
           !fallback.some((opt) => opt.name?.toLowerCase() === requestedTreatment.toLowerCase())
