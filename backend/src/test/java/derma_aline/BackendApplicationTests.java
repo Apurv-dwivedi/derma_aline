@@ -25,7 +25,7 @@ public class BackendApplicationTests {
         assertNotNull(applicationContext);
         Integer migrationsCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE success = TRUE", Integer.class);
-        assertTrue(migrationsCount != null && migrationsCount >= 2,
-                "Flyway migrations V1 and V2 must execute cleanly against Hibernate ddl-auto=validate");
+        assertTrue(migrationsCount != null && migrationsCount >= 3,
+                "Flyway migrations V1, V2, and V5 must execute cleanly against Hibernate ddl-auto=validate");
     }
 }

@@ -34,4 +34,5 @@ public class ContactMessage {
     public void setMessage(String message) { this.message = message; }
     public ContactStatus getStatus() { return status; }
     public void setStatus(ContactStatus status) { this.status = status; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }

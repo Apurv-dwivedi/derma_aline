@@ -1,5 +1,10 @@
 package com.dermaaline.backend.controller;
 
+import com.dermaaline.backend.dto.AppointmentResponse;
+import com.dermaaline.backend.dto.ContactMessageResponse;
+import com.dermaaline.backend.dto.CustomerCreateRequest;
+import com.dermaaline.backend.dto.CustomerSummaryResponse;
+import com.dermaaline.backend.dto.PaginationUtils;
 import com.dermaaline.backend.entity.*;
 import com.dermaaline.backend.repository.*;
 import com.dermaaline.backend.security.SecuritySanitizer;
@@ -10,6 +15,10 @@ import com.dermaaline.backend.service.AppointmentBookingService.BookingValidatio
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -64,15 +73,10 @@ public class StaffPortalController {
     public ResponseEntity<?> getStaffDashboard() {
         long totalCustomers = customerRepository.count();
         long totalTreatments = treatmentRecordRepository.count();
-        List<ContactMessage> enquiries = contactRepository.findAll();
-        long unreadEnquiries = enquiries.stream()
-                .filter(m -> m.getStatus() == ContactStatus.UNREAD)
-                .count();
+        long unreadEnquiries = contactRepository.countByStatus(ContactStatus.UNREAD);
 
-        List<TreatmentRecord> recentTreatments = treatmentRecordRepository.findAllByOrderByTreatmentDateDesc();
-        if (recentTreatments.size() > 5) {
-            recentTreatments = recentTreatments.subList(0, 5);
-        }
+        Page<TreatmentRecord> recentPage = treatmentRecordRepository.findAllByOrderByTreatmentDateDesc(PageRequest.of(0, 5));
+        List<TreatmentRecord> recentTreatments = recentPage != null ? recentPage.getContent() : Collections.emptyList();
 
         Map<String, Object> data = new HashMap<>();
         data.put("totalCustomers", totalCustomers);
@@ -88,24 +92,26 @@ public class StaffPortalController {
      * Customer CRM: GET /api/staff/customers
      */
     @GetMapping("/customers")
-    public ResponseEntity<List<Customer>> getCustomers(@RequestParam(required = false) String search) {
-        List<Customer> customers = customerRepository.findAll();
-        if (search != null && !search.trim().isEmpty()) {
-            String q = search.trim().toLowerCase();
-            customers = customers.stream()
-                    .filter(c -> (c.getFullName() != null && c.getFullName().toLowerCase().contains(q)) ||
-                                 (c.getEmail() != null && c.getEmail().toLowerCase().contains(q)) ||
-                                 (c.getPhone() != null && c.getPhone().contains(q)))
-                    .toList();
-        }
-        return ResponseEntity.ok(customers);
+    public ResponseEntity<?> getCustomers(
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @RequestParam(defaultValue = "false") boolean paged) {
+        Pageable pageable = PaginationUtils.createPageable(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        Page<Customer> customerPage = (search != null && !search.trim().isEmpty())
+                ? customerRepository.searchCustomers(search.trim(), pageable)
+                : customerRepository.findAll(pageable);
+        List<CustomerSummaryResponse> dtos = customerPage != null
+                ? customerPage.getContent().stream().map(c -> CustomerSummaryResponse.fromEntity(c, null)).toList()
+                : Collections.emptyList();
+        return PaginationUtils.toResponse(customerPage, dtos, paged);
     }
 
     /**
      * Customer CRM: POST /api/staff/customers
      */
     @PostMapping("/customers")
-    public ResponseEntity<?> createCustomer(@RequestBody Customer customer) {
+    public ResponseEntity<?> createCustomer(@RequestBody(required = false) CustomerCreateRequest customer) {
         if (customer == null) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Client details are required."));
         }
@@ -146,10 +152,16 @@ public class StaffPortalController {
      * Clinical Treatment Records: GET /api/staff/treatments/records
      */
     @GetMapping("/treatments/records")
-    public ResponseEntity<List<TreatmentRecord>> getTreatmentRecords() {
-        // Automatically backfill and sync any completed visits into clinical treatment records
+    public ResponseEntity<?> getTreatmentRecords(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @RequestParam(defaultValue = "false") boolean paged) {
+        // Automatically backfill and sync recent completed visits into clinical treatment records
         syncCompletedAppointments();
-        return ResponseEntity.ok(treatmentRecordRepository.findAllByOrderByTreatmentDateDesc());
+        Pageable pageable = PaginationUtils.createPageable(page, size, Sort.by(Sort.Direction.DESC, "treatmentDate"));
+        Page<TreatmentRecord> recordsPage = treatmentRecordRepository.findAllByOrderByTreatmentDateDesc(pageable);
+        List<TreatmentRecord> records = recordsPage != null ? recordsPage.getContent() : Collections.emptyList();
+        return PaginationUtils.toResponse(recordsPage, records, paged);
     }
 
     /**
@@ -238,8 +250,16 @@ public class StaffPortalController {
      * Enquiry Management: GET /api/staff/enquiries
      */
     @GetMapping("/enquiries")
-    public ResponseEntity<List<ContactMessage>> getEnquiries() {
-        return ResponseEntity.ok(contactRepository.findAllByOrderByCreatedAtDesc());
+    public ResponseEntity<?> getEnquiries(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @RequestParam(defaultValue = "false") boolean paged) {
+        Pageable pageable = PaginationUtils.createPageable(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<ContactMessage> enquiriesPage = contactRepository.findAllByOrderByCreatedAtDesc(pageable);
+        List<ContactMessageResponse> dtos = enquiriesPage != null
+                ? enquiriesPage.getContent().stream().map(ContactMessageResponse::fromEntity).toList()
+                : Collections.emptyList();
+        return PaginationUtils.toResponse(enquiriesPage, dtos, paged);
     }
 
     /**
@@ -266,8 +286,16 @@ public class StaffPortalController {
      * Legacy queue support during transition
      */
     @GetMapping("/appointments")
-    public ResponseEntity<List<Appointment>> getStaffAppointments() {
-        return ResponseEntity.ok(appointmentRepository.findAll());
+    public ResponseEntity<?> getStaffAppointments(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @RequestParam(defaultValue = "false") boolean paged) {
+        Pageable pageable = PaginationUtils.createPageable(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        Page<Appointment> apptPage = appointmentRepository.findAll(pageable);
+        List<AppointmentResponse> dtos = apptPage != null
+                ? apptPage.getContent().stream().map(AppointmentResponse::fromEntity).toList()
+                : Collections.emptyList();
+        return PaginationUtils.toResponse(apptPage, dtos, paged);
     }
 
     @PatchMapping("/appointments/{id}/status")
@@ -301,11 +329,12 @@ public class StaffPortalController {
 
     private void syncCompletedAppointments() {
         try {
-            List<Appointment> completed = appointmentRepository.findAll().stream()
-                .filter(a -> "COMPLETED".equalsIgnoreCase(a.getStatus()))
-                .toList();
-            for (Appointment a : completed) {
-                appointmentBookingService.ensureTreatmentRecordCreated(a, "Derma Aline Specialist");
+            Page<Appointment> completedPage = appointmentRepository.findByStatusIgnoreCase(
+                    "COMPLETED", PageRequest.of(0, 25, Sort.by(Sort.Direction.DESC, "id")));
+            if (completedPage != null) {
+                for (Appointment a : completedPage.getContent()) {
+                    appointmentBookingService.ensureTreatmentRecordCreated(a, "Derma Aline Specialist");
+                }
             }
         } catch (Exception ignored) {}
     }

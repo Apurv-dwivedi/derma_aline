@@ -1,5 +1,6 @@
 package com.dermaaline.backend.controller;
 
+import com.dermaaline.backend.dto.ClinicSettingsRequest;
 import com.dermaaline.backend.entity.ClinicSettings;
 import com.dermaaline.backend.repository.ClinicSettingsRepository;
 import com.dermaaline.backend.security.SecuritySanitizer;
@@ -32,7 +33,7 @@ public class ClinicSettingsController {
     }
 
     @PutMapping
-    public ResponseEntity<?> updateSettings(@RequestBody ClinicSettings incoming) {
+    public ResponseEntity<?> updateSettings(@RequestBody(required = false) ClinicSettingsRequest incoming) {
         if (incoming == null) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Settings payload is required."));
         }

@@ -103,6 +103,37 @@ public class JwtTokenProvider {
         return claims.get(PURPOSE_CLAIM, String.class);
     }
 
+    public String generateStepUpToken(String email, long tokenVersion, String action) {
+        Date currentDate = new Date();
+        Date expireDate = new Date(currentDate.getTime() + 120_000L); // 2 minutes short-lived authorization
+        return Jwts.builder()
+                .setIssuer(EXPECTED_ISSUER)
+                .setSubject(email)
+                .claim(TOKEN_VERSION_CLAIM, tokenVersion)
+                .claim(PURPOSE_CLAIM, "STEP_UP:" + action)
+                .setIssuedAt(currentDate)
+                .setExpiration(expireDate)
+                .signWith(key(), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    public boolean validateStepUpToken(String token, String expectedEmail, long expectedTokenVersion, String expectedAction) {
+        try {
+            Claims claims = jwtParser().parseClaimsJws(token).getBody();
+            String subject = claims.getSubject();
+            String purpose = claims.get(PURPOSE_CLAIM, String.class);
+            Number tv = claims.get(TOKEN_VERSION_CLAIM, Number.class);
+            long tokenTv = tv != null ? tv.longValue() : 0L;
+            return expectedEmail != null
+                    && subject != null
+                    && expectedEmail.equalsIgnoreCase(subject)
+                    && ("STEP_UP:" + expectedAction).equals(purpose)
+                    && tokenTv == expectedTokenVersion;
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     public boolean validateToken(String token) {
         try {
             jwtParser().parseClaimsJws(token);

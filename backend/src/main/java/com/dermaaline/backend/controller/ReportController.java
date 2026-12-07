@@ -1,9 +1,7 @@
 package com.dermaaline.backend.controller;
 
-import com.dermaaline.backend.entity.ContactMessage;
 import com.dermaaline.backend.entity.ContactStatus;
-import com.dermaaline.backend.entity.Treatment;
-import com.dermaaline.backend.entity.TreatmentRecord;
+import com.dermaaline.backend.entity.User;
 import com.dermaaline.backend.repository.ContactRepository;
 import com.dermaaline.backend.repository.CustomerRepository;
 import com.dermaaline.backend.repository.TreatmentRecordRepository;
@@ -49,18 +47,25 @@ public class ReportController {
             long totalCustomers = customerRepository.count();
             long totalTreatmentsRecorded = treatmentRecordRepository.count();
             long totalActiveServices = treatmentRepository.count();
-            long totalStaff = userRepository.findAll().stream().filter(u -> u.getRole().name().equals("STAFF")).count();
+            long totalStaff = userRepository.countByRole(User.Role.STAFF);
 
-            List<TreatmentRecord> allRecords = treatmentRecordRepository.findAll();
             Map<String, Long> treatmentCounts = new HashMap<>();
-            for (TreatmentRecord tr : allRecords) {
-                String tName = tr.getTreatmentName() != null ? tr.getTreatmentName().trim() : "General Consultation";
-                treatmentCounts.put(tName, treatmentCounts.getOrDefault(tName, 0L) + 1);
+            List<Object[]> groupedRows = treatmentRecordRepository.countGroupedByTreatmentName();
+            if (groupedRows != null) {
+                for (Object[] row : groupedRows) {
+                    if (row != null && row.length >= 2) {
+                        String tName = (row[0] != null && !row[0].toString().trim().isEmpty())
+                                ? row[0].toString().trim()
+                                : "General Consultation";
+                        long count = row[1] instanceof Number n ? n.longValue() : 0L;
+                        treatmentCounts.put(tName, treatmentCounts.getOrDefault(tName, 0L) + count);
+                    }
+                }
             }
 
-            List<ContactMessage> enquiries = contactRepository.findAll();
-            long unreadEnquiries = enquiries.stream().filter(e -> e.getStatus() == ContactStatus.UNREAD).count();
-            long resolvedEnquiries = enquiries.stream().filter(e -> e.getStatus() == ContactStatus.RESOLVED || e.getStatus() == ContactStatus.READ).count();
+            long totalEnquiries = contactRepository.count();
+            long unreadEnquiries = contactRepository.countByStatus(ContactStatus.UNREAD);
+            long resolvedEnquiries = contactRepository.countByStatusIn(List.of(ContactStatus.RESOLVED, ContactStatus.READ));
 
             Map<String, Object> report = new HashMap<>();
             report.put("success", true);
@@ -69,7 +74,7 @@ public class ReportController {
             report.put("totalActiveServices", totalActiveServices);
             report.put("totalStaff", totalStaff);
             report.put("treatmentCounts", treatmentCounts);
-            report.put("totalEnquiries", enquiries.size());
+            report.put("totalEnquiries", totalEnquiries);
             report.put("unreadEnquiries", unreadEnquiries);
             report.put("resolvedEnquiries", resolvedEnquiries);
 

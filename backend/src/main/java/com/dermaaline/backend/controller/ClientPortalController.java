@@ -1,5 +1,6 @@
 package com.dermaaline.backend.controller;
 
+import com.dermaaline.backend.dto.AppointmentResponse;
 import com.dermaaline.backend.entity.Appointment;
 import com.dermaaline.backend.entity.ContactMessage;
 import com.dermaaline.backend.entity.Customer;
@@ -288,10 +289,13 @@ public class ClientPortalController {
      * Customer Appointments: GET /api/client/appointments
      */
     @GetMapping("/appointments")
-    public ResponseEntity<List<Appointment>> getMyAppointments() {
+    public ResponseEntity<List<AppointmentResponse>> getMyAppointments() {
         String email = getAuthenticatedEmail();
-        List<Appointment> appointments = appointmentRepository
-                .findByCustomerEmailIgnoreCaseOrEmailIgnoreCaseOrderByAppointmentDateDesc(email, email);
+        List<AppointmentResponse> appointments = appointmentRepository
+                .findByCustomerEmailIgnoreCaseOrEmailIgnoreCaseOrderByAppointmentDateDesc(email, email)
+                .stream()
+                .map(AppointmentResponse::fromEntity)
+                .toList();
         return ResponseEntity.ok(appointments);
     }
 
@@ -340,7 +344,7 @@ public class ClientPortalController {
             return ResponseEntity.ok(Map.of(
                 "success", true,
                 "message", "Appointment booked successfully! Our clinic desk will confirm your session.",
-                "appointment", saved
+                "appointment", AppointmentResponse.fromEntity(saved)
             ));
         } catch (BookingValidationException e) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
@@ -382,7 +386,7 @@ public class ClientPortalController {
             return ResponseEntity.ok(Map.of(
                 "success", true,
                 "message", "Appointment cancelled successfully.",
-                "appointment", cancelled
+                "appointment", AppointmentResponse.fromEntity(cancelled)
             ));
         } catch (ForbiddenAppointmentAccessException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("success", false, "message", e.getMessage()));

@@ -1,13 +1,19 @@
 package com.dermaaline.backend.controller;
 
+import com.dermaaline.backend.dto.ContactMessageResponse;
+import com.dermaaline.backend.dto.PaginationUtils;
 import com.dermaaline.backend.entity.ContactMessage;
 import com.dermaaline.backend.repository.ContactRepository;
 import com.dermaaline.backend.security.SecuritySanitizer;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -20,8 +26,16 @@ public class ContactController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('STAFF', 'SUPER_ADMIN', 'ADMIN')")
-    public ResponseEntity<List<ContactMessage>> getAllContactMessages() {
-        return ResponseEntity.ok(contactRepository.findAll());
+    public ResponseEntity<?> getAllContactMessages(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @RequestParam(defaultValue = "false") boolean paged) {
+        Pageable pageable = PaginationUtils.createPageable(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<ContactMessage> msgPage = contactRepository.findAllByOrderByCreatedAtDesc(pageable);
+        List<ContactMessageResponse> dtos = msgPage != null
+                ? msgPage.getContent().stream().map(ContactMessageResponse::fromEntity).toList()
+                : Collections.emptyList();
+        return PaginationUtils.toResponse(msgPage, dtos, paged);
     }
 
     @PostMapping

@@ -86,7 +86,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             bucketCategory = "login";
         } else if (path.startsWith("/api/auth/forgot-password") || path.startsWith("/api/auth/internal-forgot-password")
                 || path.startsWith("/api/auth/send-otp") || path.startsWith("/api/auth/resend-otp")
-                || path.startsWith("/api/auth/password/request-otp") || path.startsWith("/api/auth/admin-password/request-otp")) {
+                || path.startsWith("/api/auth/password/request-otp") || path.startsWith("/api/auth/admin-password/request-otp")
+                || path.startsWith("/api/appointments/request-otp")) {
             maxAllowed = MAX_OTP_REQUESTS_PER_MINUTE;
             bucketCategory = "otp-dispatch";
         } else if (path.startsWith("/api/auth/register") || path.startsWith("/api/auth/verify-email")
@@ -94,7 +95,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                 || path.startsWith("/api/auth/verify-otp")
                 || path.startsWith("/api/auth/verify-reset-token") || path.startsWith("/api/auth/sync-supabase-user")
                 || path.startsWith("/api/auth/sync-password") || path.startsWith("/api/auth/change-password")
-                || path.startsWith("/api/auth/staff/activate")) {
+                || path.startsWith("/api/auth/staff/activate")
+                || path.startsWith("/api/admin/system/step-up-authorize")) {
             maxAllowed = MAX_AUTH_REQUESTS_PER_MINUTE;
             bucketCategory = "auth-action";
         } else if (path.startsWith("/api/contact") && "POST".equalsIgnoreCase(method)) {

@@ -59,4 +59,25 @@ public class RateLimitingFilterTest {
 
         assertEquals(429, blockedRes.getStatus(), "Spoofing leading X-Forwarded-For behind proxy must not bypass limit");
     }
+
+    @Test
+    void testGuestBookingOtpEndpointIsStrictOtpRateLimited() throws Exception {
+        RateLimitingFilter filter = new RateLimitingFilter();
+        FilterChain chain = mock(FilterChain.class);
+
+        for (int i = 1; i <= 6; i++) {
+            MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/appointments/request-otp");
+            req.setRemoteAddr("198.51.100.77");
+            MockHttpServletResponse res = new MockHttpServletResponse();
+            filter.doFilter(req, res, chain);
+            assertEquals(200, res.getStatus());
+        }
+
+        MockHttpServletRequest blockedReq = new MockHttpServletRequest("POST", "/api/appointments/request-otp");
+        blockedReq.setRemoteAddr("198.51.100.77");
+        MockHttpServletResponse blockedRes = new MockHttpServletResponse();
+        filter.doFilter(blockedReq, blockedRes, chain);
+
+        assertEquals(429, blockedRes.getStatus(), "7th guest booking OTP dispatch within 60s must be rate-limited");
+    }
 }

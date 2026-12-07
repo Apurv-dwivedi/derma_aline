@@ -2,6 +2,8 @@ package com.dermaaline.backend.repository;
 
 import com.dermaaline.backend.entity.Appointment;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -23,4 +25,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     @Query("SELECT a FROM Appointment a WHERE a.appointmentDate >= :dayStart AND a.appointmentDate < :dayEnd AND UPPER(a.status) IN ('PENDING', 'CONFIRMED')")
     List<Appointment> findActiveDayBookings(@Param("dayStart") LocalDateTime dayStart, @Param("dayEnd") LocalDateTime dayEnd);
+
+    Page<Appointment> findByStatusIgnoreCase(String status, Pageable pageable);
 }

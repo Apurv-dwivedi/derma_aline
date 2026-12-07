@@ -1,5 +1,6 @@
 package com.dermaaline.backend.controller;
 
+import com.dermaaline.backend.security.StepUpAuthorizationService;
 import com.dermaaline.backend.service.AuditLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,11 +14,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/admin/system")
@@ -29,8 +34,44 @@ public class SystemCleanupController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private StepUpAuthorizationService stepUpAuthorizationService;
+
     @Autowired(required = false)
     private AuditLogService auditLogService;
+
+    /**
+     * Re-verify administrator password to obtain a 2-minute short-lived step-up authorization token
+     * required before executing destructive clinic operations.
+     */
+    @PostMapping("/step-up-authorize")
+    public ResponseEntity<?> authorizeDestructiveAction(@RequestBody(required = false) Map<String, String> payload) {
+        if (payload == null) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Authorization payload is required."));
+        }
+        String password = payload.get("password");
+        String action = payload.get("action");
+        if (!stepUpAuthorizationService.isSupportedAction(action)) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Unsupported destructive operation action."));
+        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String actor = (auth != null && auth.getName() != null) ? auth.getName() : null;
+
+        Optional<String> tokenOpt = stepUpAuthorizationService.issueStepUpToken(actor, password, action.trim());
+        if (tokenOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "success", false,
+                "message", "Administrator password verification failed."
+            ));
+        }
+
+        return ResponseEntity.ok(Map.of(
+            "success", true,
+            "stepUpToken", tokenOpt.get(),
+            "expiresInSeconds", 120,
+            "action", action.trim()
+        ));
+    }
 
     /**
      * Purge operational portal records across Client, Staff, and Admin portals.
@@ -39,7 +80,10 @@ public class SystemCleanupController {
      */
     @DeleteMapping("/purge-all-data")
     @Transactional(rollbackFor = Exception.class)
-    public ResponseEntity<?> purgeAllPortalData(@RequestParam(value = "confirm", required = false) String confirm) {
+    public ResponseEntity<?> purgeAllPortalData(
+            @RequestParam(value = "confirm", required = false) String confirm,
+            @RequestHeader(value = "X-StepUp-Token", required = false) String stepUpToken,
+            @RequestHeader(value = "X-Admin-Password", required = false) String adminPassword) {
         if (!"PURGE_ALL_PORTAL_DATA".equals(confirm)) {
             return ResponseEntity.badRequest().body(Map.of(
                 "success", false,
@@ -47,7 +91,15 @@ public class SystemCleanupController {
             ));
         }
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String actor = (auth != null && auth.getName() != null) ? auth.getName() : "admin";
+        String actor = (auth != null && auth.getName() != null) ? auth.getName() : null;
+        if (!stepUpAuthorizationService.verifyDestructiveAuthorization(
+                actor, StepUpAuthorizationService.ACTION_PURGE_ALL_PORTAL_DATA, stepUpToken, adminPassword)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "success", false,
+                "requiresStepUp", true,
+                "message", "Administrator password re-verification is required for this irreversible operation."
+            ));
+        }
         String[] purgeStatements = {
             "DELETE FROM appointments",
             "DELETE FROM appointment_slot_locks",

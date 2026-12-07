@@ -83,6 +83,13 @@ const AdminDashboard = () => {
   // Selected Client Details Modal
   const [selectedClient, setSelectedClient] = useState(null);
 
+  // Destructive Action Step-Up Password Confirmation Modal
+  const [stepUpModal, setStepUpModal] = useState({ open: false, action: '', title: '', description: '' });
+  const [stepUpPassword, setStepUpPassword] = useState('');
+  const [showStepUpPassword, setShowStepUpPassword] = useState(false);
+  const [stepUpError, setStepUpError] = useState('');
+  const [stepUpLoading, setStepUpLoading] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshToast, setRefreshToast] = useState('');
@@ -569,38 +576,75 @@ const AdminDashboard = () => {
     }
   };
 
-  // Client CRM: Delete All Client Data
-  const handleDeleteAllClients = async () => {
-    if (window.confirm("Are you sure you want to permanently delete ALL client CRM profiles? This action cannot be undone.")) {
-      try {
-        setClients([]);
-        await API.delete('/admin/clients', {
-          params: { confirm: 'DELETE_ALL_CLIENTS' }
-        });
-        setRefreshToast('All client CRM records have been deleted.');
-        fetchData();
-        setTimeout(() => setRefreshToast(''), 3500);
-      } catch (err) {
-        console.error("Failed to delete all clients:", err);
-        alert(err.response?.data?.message || 'Failed to delete client records.');
-        fetchData();
-      }
-    }
+  // Client CRM: Delete All Client Data (Step-up password verification required)
+  const handleDeleteAllClients = () => {
+    setStepUpPassword('');
+    setShowStepUpPassword(false);
+    setStepUpError('');
+    setStepUpModal({
+      open: true,
+      action: 'DELETE_ALL_CLIENTS',
+      title: 'Confirm Deletion of All Client CRM Profiles',
+      description: 'This permanently removes all client CRM profiles from the database. Re-enter your Administrator password to authorize this action.'
+    });
   };
 
-  // System: Purge Operational Portal Data (preserves audit logs and admin credentials)
-  const handlePurgeAllPortalData = async () => {
-    if (window.confirm("WARNING: Are you sure you want to permanently delete operational portal data (appointments, treatment records, clients, enquiries, staff accounts, OTPs)?\n\nYour clinic administrator account, core treatments, and compliance audit logs will be preserved.")) {
-      try {
+  // System: Purge Operational Portal Data (Step-up password verification required)
+  const handlePurgeAllPortalData = () => {
+    setStepUpPassword('');
+    setShowStepUpPassword(false);
+    setStepUpError('');
+    setStepUpModal({
+      open: true,
+      action: 'PURGE_ALL_PORTAL_DATA',
+      title: 'Confirm Operational Portal Purge',
+      description: 'This permanently deletes appointments, treatment records, clients, enquiries, staff accounts, and OTPs while preserving your admin account, core treatments, and compliance audit logs. Re-enter your Administrator password to authorize.'
+    });
+  };
+
+  const handleConfirmStepUpDestructiveAction = async (e) => {
+    e.preventDefault();
+    if (!stepUpPassword.trim()) {
+      setStepUpError('Please enter your Administrator password to continue.');
+      return;
+    }
+    setStepUpLoading(true);
+    setStepUpError('');
+    try {
+      const authRes = await API.post('/admin/system/step-up-authorize', {
+        password: stepUpPassword,
+        action: stepUpModal.action
+      });
+      const stepUpToken = authRes.data?.stepUpToken;
+      if (!stepUpToken) {
+        setStepUpError('Authorization failed. Please try again.');
+        setStepUpLoading(false);
+        return;
+      }
+
+      if (stepUpModal.action === 'DELETE_ALL_CLIENTS') {
+        await API.delete('/admin/clients', {
+          params: { confirm: 'DELETE_ALL_CLIENTS' },
+          headers: { 'X-StepUp-Token': stepUpToken }
+        });
+        setClients([]);
+        setRefreshToast('All client CRM records have been deleted.');
+      } else if (stepUpModal.action === 'PURGE_ALL_PORTAL_DATA') {
         await API.delete('/admin/system/purge-all-data', {
-          params: { confirm: 'PURGE_ALL_PORTAL_DATA' }
+          params: { confirm: 'PURGE_ALL_PORTAL_DATA' },
+          headers: { 'X-StepUp-Token': stepUpToken }
         });
         setRefreshToast('Operational portal data purged. Admin credentials and compliance audit logs preserved.');
-        fetchData();
-        setTimeout(() => setRefreshToast(''), 4000);
-      } catch (err) {
-        alert(err.response?.data?.message || 'Failed to purge portal data.');
       }
+
+      setStepUpModal({ open: false, action: '', title: '', description: '' });
+      setStepUpPassword('');
+      fetchData();
+      setTimeout(() => setRefreshToast(''), 4000);
+    } catch (err) {
+      setStepUpError(err.response?.data?.message || 'Password verification failed or operation was rejected.');
+    } finally {
+      setStepUpLoading(false);
     }
   };
 
@@ -2147,6 +2191,74 @@ const AdminDashboard = () => {
                   type="button"
                   onClick={() => setShowTreatmentModal(false)}
                   style={{ backgroundColor: '#fff', border: '1px solid #ebdcd0', padding: '11px 18px', borderRadius: '8px', cursor: 'pointer', color: '#6e5d53' }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: STEP-UP PASSWORD VERIFICATION FOR DESTRUCTIVE ACTIONS */}
+      {stepUpModal.open && (
+        <div className="portal-modal-backdrop" style={{ zIndex: 1050 }}>
+          <div className="portal-modal-card" style={{ maxWidth: '460px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+              <h2 style={{ fontSize: '1.2rem', color: '#991b1b', margin: 0, fontWeight: '700' }}>
+                {stepUpModal.title}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setStepUpModal({ open: false, action: '', title: '', description: '' })}
+                style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <p style={{ fontSize: '0.88rem', color: '#5c4d44', lineHeight: '1.5', marginBottom: '16px' }}>
+              {stepUpModal.description}
+            </p>
+            {stepUpError && (
+              <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', padding: '10px 12px', borderRadius: '8px', fontSize: '0.84rem', marginBottom: '12px' }}>
+                {stepUpError}
+              </div>
+            )}
+            <form onSubmit={handleConfirmStepUpDestructiveAction}>
+              <label className="form-label" style={{ display: 'block', fontSize: '0.84rem', fontWeight: '600', marginBottom: '6px' }}>
+                Administrator Password
+              </label>
+              <div style={{ position: 'relative', marginBottom: '16px' }}>
+                <input
+                  type={showStepUpPassword ? 'text' : 'password'}
+                  value={stepUpPassword}
+                  onChange={(e) => setStepUpPassword(e.target.value)}
+                  placeholder="Enter your admin password"
+                  className="form-input"
+                  style={{ width: '100%', padding: '10px 40px 10px 12px', borderRadius: '8px', border: '1px solid var(--border-light)' }}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowStepUpPassword(!showStepUpPassword)}
+                  aria-label={showStepUpPassword ? 'Hide password' : 'Show password'}
+                  style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#8c7b70', display: 'flex', padding: '4px' }}
+                >
+                  {showStepUpPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="submit"
+                  disabled={stepUpLoading}
+                  style={{ flex: 1, backgroundColor: '#991b1b', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  {stepUpLoading ? 'Verifying...' : 'Authorize & Delete'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStepUpModal({ open: false, action: '', title: '', description: '' })}
+                  style={{ backgroundColor: '#fff', border: '1px solid #ebdcd0', padding: '10px 16px', borderRadius: '8px', cursor: 'pointer', color: '#6e5d53' }}
                 >
                   Cancel
                 </button>

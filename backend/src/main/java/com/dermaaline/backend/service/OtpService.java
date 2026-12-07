@@ -25,6 +25,7 @@ public class OtpService {
     public static final String PURPOSE_REGISTRATION = "REGISTRATION";
     public static final String PURPOSE_PASSWORD_RESET = "PASSWORD_RESET";
     public static final String PURPOSE_PASSWORD_CHANGE = "PASSWORD_CHANGE";
+    public static final String PURPOSE_GUEST_BOOKING = "GUEST_BOOKING";
 
     @Autowired
     private EmailVerificationOtpRepository otpRepository;
@@ -78,6 +79,21 @@ public class OtpService {
         if (!sent) {
             cleanupFailedOtp(generated.record());
             logger.warn("Failed to dispatch password change OTP email to {}", SecuritySanitizer.maskEmail(cleanEmail));
+        }
+        return sent;
+    }
+
+    /**
+     * Generates, stores, and emails a 6-digit email ownership OTP for guest appointment bookings.
+     */
+    @Transactional
+    public boolean generateAndSendGuestBookingOtp(String email, String fullName) {
+        String cleanEmail = email.trim().toLowerCase();
+        GeneratedOtp generated = createAndStoreOtp(cleanEmail, PURPOSE_GUEST_BOOKING);
+        boolean sent = emailService.sendOtpEmail(cleanEmail, fullName, generated.code(), OTP_EXPIRY_MINUTES);
+        if (!sent) {
+            cleanupFailedOtp(generated.record());
+            logger.warn("Failed to dispatch guest booking OTP email to {}", SecuritySanitizer.maskEmail(cleanEmail));
         }
         return sent;
     }

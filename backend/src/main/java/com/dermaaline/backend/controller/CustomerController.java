@@ -1,15 +1,24 @@
 package com.dermaaline.backend.controller;
 
+import com.dermaaline.backend.dto.CustomerSummaryResponse;
+import com.dermaaline.backend.dto.CustomerUpdateRequest;
+import com.dermaaline.backend.dto.PaginationUtils;
 import com.dermaaline.backend.entity.Customer;
 import com.dermaaline.backend.repository.CustomerRepository;
 import com.dermaaline.backend.repository.TreatmentRecordRepository;
 import com.dermaaline.backend.security.SecuritySanitizer;
+import com.dermaaline.backend.security.StepUpAuthorizationService;
 import com.dermaaline.backend.service.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -28,44 +37,56 @@ public class CustomerController {
     @Autowired(required = false)
     private AuditLogService auditLogService;
 
+    @Autowired(required = false)
+    private StepUpAuthorizationService stepUpAuthorizationService;
+
     private String getActorEmail() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return (auth != null && auth.getName() != null) ? auth.getName() : "system";
     }
 
     @GetMapping
-    public ResponseEntity<List<Map<String, Object>>> getAllCustomers(@RequestParam(required = false) String search) {
-        List<Customer> list = customerRepository.findAll();
-        if (search != null && !search.trim().isEmpty()) {
-            String q = search.trim().toLowerCase();
-            list = list.stream()
-                    .filter(c -> (c.getFullName() != null && c.getFullName().toLowerCase().contains(q)) ||
-                                 (c.getEmail() != null && c.getEmail().toLowerCase().contains(q)) ||
-                                 (c.getPhone() != null && c.getPhone().contains(q)))
-                    .toList();
+    public ResponseEntity<?> getAllCustomers(
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @RequestParam(defaultValue = "false") boolean paged) {
+        Pageable pageable = PaginationUtils.createPageable(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        Page<Customer> customerPage = (search != null && !search.trim().isEmpty())
+                ? customerRepository.searchCustomers(search.trim(), pageable)
+                : customerRepository.findAll(pageable);
+
+        List<Customer> list = customerPage != null ? customerPage.getContent() : Collections.emptyList();
+        List<String> emails = list.stream()
+                .map(Customer::getEmail)
+                .filter(e -> e != null && !e.isBlank())
+                .map(e -> e.trim().toLowerCase())
+                .distinct()
+                .toList();
+
+        Map<String, Long> countByEmail = new HashMap<>();
+        if (!emails.isEmpty()) {
+            try {
+                List<Object[]> rows = treatmentRecordRepository.countRecordsByCustomerEmails(emails);
+                if (rows != null) {
+                    for (Object[] row : rows) {
+                        if (row != null && row.length >= 2 && row[0] != null) {
+                            long cnt = row[1] instanceof Number n ? n.longValue() : 0L;
+                            countByEmail.put(row[0].toString().toLowerCase(), cnt);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
         }
 
-        List<Map<String, Object>> response = new ArrayList<>();
-        for (Customer c : list) {
-            Map<String, Object> map = new HashMap<>();
-            map.put("id", c.getId());
-            map.put("fullName", c.getFullName());
-            map.put("email", c.getEmail());
-            map.put("phone", c.getPhone());
-            map.put("notes", c.getNotes());
-            map.put("createdAt", c.getCreatedAt());
+        List<CustomerSummaryResponse> response = list.stream()
+                .map(c -> {
+                    String key = c.getEmail() != null ? c.getEmail().trim().toLowerCase() : "";
+                    return CustomerSummaryResponse.fromEntity(c, countByEmail.getOrDefault(key, 0L));
+                })
+                .toList();
 
-            long count = 0;
-            if (c.getEmail() != null && !c.getEmail().trim().isEmpty()) {
-                try {
-                    count = treatmentRecordRepository.findByCustomerEmailIgnoreCaseOrderByTreatmentDateDesc(c.getEmail().trim()).size();
-                } catch (Exception ignored) {}
-            }
-            map.put("treatmentCount", count);
-            response.add(map);
-        }
-
-        return ResponseEntity.ok(response);
+        return PaginationUtils.toResponse(customerPage, response, paged);
     }
 
     @GetMapping("/{id}")
@@ -92,7 +113,7 @@ public class CustomerController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateCustomer(@PathVariable Long id, @RequestBody Customer details) {
+    public ResponseEntity<?> updateCustomer(@PathVariable Long id, @RequestBody(required = false) CustomerUpdateRequest details) {
         if (details == null) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Request body cannot be empty."));
         }
@@ -154,16 +175,29 @@ public class CustomerController {
      */
     @DeleteMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
-    public ResponseEntity<?> deleteAllCustomers(@RequestParam(value = "confirm", required = false) String confirm) {
+    @Transactional(rollbackFor = Exception.class)
+    public ResponseEntity<?> deleteAllCustomers(
+            @RequestParam(value = "confirm", required = false) String confirm,
+            @RequestHeader(value = "X-StepUp-Token", required = false) String stepUpToken,
+            @RequestHeader(value = "X-Admin-Password", required = false) String adminPassword) {
         if (!"DELETE_ALL_CLIENTS".equals(confirm)) {
             return ResponseEntity.badRequest().body(Map.of(
                 "success", false,
                 "message", "Explicit confirmation token is required to delete all client profiles."
             ));
         }
+        String actor = getActorEmail();
+        if (stepUpAuthorizationService == null || !stepUpAuthorizationService.verifyDestructiveAuthorization(
+                actor, StepUpAuthorizationService.ACTION_DELETE_ALL_CLIENTS, stepUpToken, adminPassword)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "success", false,
+                "requiresStepUp", true,
+                "message", "Administrator password re-verification is required to delete all client profiles."
+            ));
+        }
         customerRepository.deleteAll();
         if (auditLogService != null) {
-            auditLogService.record("CUSTOMER_ALL_DELETED", getActorEmail(), "ADMIN", "CUSTOMER", "ALL", "Purged all CRM customer profiles");
+            auditLogService.record("CUSTOMER_ALL_DELETED", actor, "ADMIN", "CUSTOMER", "ALL", "Purged all CRM customer profiles");
         }
         return ResponseEntity.ok(Map.of("success", true, "message", "All client CRM profiles have been deleted successfully."));
     }

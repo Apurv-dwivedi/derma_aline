@@ -1,5 +1,6 @@
 package com.dermaaline.backend.controller;
 
+import com.dermaaline.backend.dto.TreatmentRequest;
 import com.dermaaline.backend.entity.Treatment;
 import com.dermaaline.backend.repository.TreatmentRepository;
 import com.dermaaline.backend.security.SecuritySanitizer;
@@ -49,7 +50,7 @@ public class TreatmentController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
-    public ResponseEntity<?> createTreatment(@RequestBody Treatment treatment) {
+    public ResponseEntity<?> createTreatment(@RequestBody(required = false) TreatmentRequest treatment) {
         if (treatment == null) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Treatment payload is required."));
         }
@@ -96,7 +97,7 @@ public class TreatmentController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
-    public ResponseEntity<?> updateTreatment(@PathVariable Long id, @RequestBody Treatment details) {
+    public ResponseEntity<?> updateTreatment(@PathVariable Long id, @RequestBody(required = false) TreatmentRequest details) {
         if (details == null) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Treatment details are required."));
         }

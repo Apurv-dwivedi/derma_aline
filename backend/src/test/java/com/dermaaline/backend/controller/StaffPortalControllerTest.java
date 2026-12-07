@@ -14,6 +14,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -70,7 +72,7 @@ public class StaffPortalControllerTest {
         a1.setTreatmentName("HydraFacial Glow");
         a1.setStatus("PENDING");
 
-        when(appointmentRepository.findAll()).thenReturn(List.of(a1));
+        when(appointmentRepository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(a1)));
 
         mockMvc.perform(get("/api/staff/appointments"))
                 .andExpect(status().isOk())
@@ -79,7 +81,7 @@ public class StaffPortalControllerTest {
                 .andExpect(jsonPath("$[0].treatmentName").value("HydraFacial Glow"))
                 .andExpect(jsonPath("$[0].status").value("PENDING"));
 
-        verify(appointmentRepository, times(1)).findAll();
+        verify(appointmentRepository, times(1)).findAll(any(Pageable.class));
     }
 
     @Test

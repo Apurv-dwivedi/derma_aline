@@ -4,11 +4,17 @@
 .env.*
 !.env.example
 !.env.*.example
+!application-example.yml
 creds.txt
 *.creds
 *.pem
 *.p12
+*.pfx
+*.jks
 *.key
+application-secret.yml
+application-secret.properties
+logs/
 *.log
 
 # Dependencies

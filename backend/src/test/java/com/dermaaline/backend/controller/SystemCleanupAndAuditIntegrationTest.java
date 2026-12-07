@@ -3,9 +3,11 @@ package com.dermaaline.backend.controller;
 import com.dermaaline.backend.entity.Appointment;
 import com.dermaaline.backend.entity.AuditLog;
 import com.dermaaline.backend.entity.Customer;
+import com.dermaaline.backend.entity.User;
 import com.dermaaline.backend.repository.AppointmentRepository;
 import com.dermaaline.backend.repository.AuditLogRepository;
 import com.dermaaline.backend.repository.CustomerRepository;
+import com.dermaaline.backend.repository.UserRepository;
 import derma_aline.BackendApplication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -25,6 +28,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import javax.sql.DataSource;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -48,6 +52,12 @@ public class SystemCleanupAndAuditIntegrationTest {
     private AppointmentRepository appointmentRepository;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
     private JdbcTemplate realJdbcTemplate;
 
     @Autowired
@@ -59,6 +69,16 @@ public class SystemCleanupAndAuditIntegrationTest {
         appointmentRepository.deleteAll();
         customerRepository.deleteAll();
         auditLogRepository.deleteAll();
+
+        userRepository.findByEmail("owner@dermaaline.com").orElseGet(() -> {
+            User admin = new User();
+            admin.setEmail("owner@dermaaline.com");
+            admin.setFullName("Clinic Owner");
+            admin.setPassword(passwordEncoder.encode("OwnerStepUp#2026"));
+            admin.setRole(User.Role.SUPER_ADMIN);
+            admin.setStatus(User.AccountStatus.ACTIVE);
+            return userRepository.save(admin);
+        });
     }
 
     private void authenticateAsAdmin() {
@@ -99,7 +119,21 @@ public class SystemCleanupAndAuditIntegrationTest {
 
         authenticateAsAdmin();
         try {
-            ResponseEntity<?> purgeResponse = systemCleanupController.purgeAllPortalData("PURGE_ALL_PORTAL_DATA");
+            // Attempting destructive purge without password re-verification or step-up token must be rejected
+            ResponseEntity<?> unverifiedPurge = systemCleanupController.purgeAllPortalData("PURGE_ALL_PORTAL_DATA", null, null);
+            assertEquals(HttpStatus.FORBIDDEN, unverifiedPurge.getStatusCode());
+
+            // Issue short-lived step-up token after verifying current admin password
+            ResponseEntity<?> stepUpRes = systemCleanupController.authorizeDestructiveAction(Map.of(
+                    "password", "OwnerStepUp#2026",
+                    "action", "PURGE_ALL_PORTAL_DATA"
+            ));
+            assertEquals(HttpStatus.OK, stepUpRes.getStatusCode());
+            @SuppressWarnings("unchecked")
+            Map<String, Object> stepUpBody = (Map<String, Object>) stepUpRes.getBody();
+            String stepUpToken = stepUpBody.get("stepUpToken").toString();
+
+            ResponseEntity<?> purgeResponse = systemCleanupController.purgeAllPortalData("PURGE_ALL_PORTAL_DATA", stepUpToken, null);
             assertEquals(HttpStatus.OK, purgeResponse.getStatusCode());
 
             assertEquals(0, customerRepository.count(), "Customers must be purged");
@@ -140,7 +174,7 @@ public class SystemCleanupAndAuditIntegrationTest {
         ReflectionTestUtils.setField(targetController, "jdbcTemplate", failingMidTxJdbc);
         authenticateAsAdmin();
         try {
-            ResponseEntity<?> response = systemCleanupController.purgeAllPortalData("PURGE_ALL_PORTAL_DATA");
+            ResponseEntity<?> response = systemCleanupController.purgeAllPortalData("PURGE_ALL_PORTAL_DATA", null, "OwnerStepUp#2026");
             assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
             assertEquals(1, appointmentRepository.count(), "Earlier DELETE FROM appointments must roll back cleanly on later step failure");
             assertEquals(1, customerRepository.count(), "Customers must remain intact after rollback");

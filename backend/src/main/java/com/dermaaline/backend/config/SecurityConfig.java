@@ -74,6 +74,7 @@ public class SecurityConfig {
                 // Public informational endpoints & submissions (read-only treatments, contact, appointment booking, availability)
                 .requestMatchers(HttpMethod.GET, "/api/treatments/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/appointments/availability").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/appointments/request-otp").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/contact").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/appointments").permitAll()
                 .requestMatchers("/api/health/**", "/health", "/error").permitAll()
@@ -122,8 +123,8 @@ public class SecurityConfig {
                 .collect(Collectors.toList());
         config.setAllowedOrigins(origins);
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "X-Requested-With", "Origin"));
-        config.setExposedHeaders(Arrays.asList("Authorization"));
+        config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "X-Requested-With", "Origin", "X-StepUp-Token", "X-Admin-Password"));
+        config.setExposedHeaders(Arrays.asList("Authorization", "X-Total-Count", "X-Total-Pages", "X-Page-Number", "X-Page-Size"));
         config.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

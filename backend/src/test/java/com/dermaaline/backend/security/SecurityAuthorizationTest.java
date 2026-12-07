@@ -187,6 +187,18 @@ public class SecurityAuthorizationTest {
                 .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false));
+
+        mockMvc.perform(delete("/api/admin/system/purge-all-data")
+                .param("confirm", "PURGE_ALL_PORTAL_DATA")
+                .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.requiresStepUp").value(true));
+
+        mockMvc.perform(delete("/api/admin/clients")
+                .param("confirm", "DELETE_ALL_CLIENTS")
+                .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.requiresStepUp").value(true));
     }
 
     @Test
